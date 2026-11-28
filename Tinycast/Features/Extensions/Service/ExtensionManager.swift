@@ -22,7 +22,6 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     private(set) var menuBars: ExtensionMenuBarManager?
     private(set) var state: ExtensionSessionState = .idle
     private(set) var running: ExtensionCommandRef?
-    /// The command waits on a browser sign-in; resetting the palette now would end it.
     /// Toasts the running command asked for, newest last.
     private(set) var toasts: [ExtensionToast] = []
     /// Depth of the extension's own navigation stack; >1 means Escape should pop rather than close.
@@ -35,6 +34,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
     /// Whether the commands reach the launcher at all; independent of `isEnabled`.
     private(set) var showsInLauncher = true
 
+    /// The command waits on a browser sign-in; resetting the palette now would end it.
     var isAuthorizing: Bool { oauthSession.isAuthorizing }
 
     let storage: ExtensionStorage
@@ -206,7 +206,7 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         appearance: ExtensionAppearance?
     ) -> EntryIcon {
         if let appearance {
-            return .tintedSymbol(name: appearance.symbol, tint: appearance.tint.symbolTint)
+            return .tile(symbol: appearance.symbol, tint: SettingsTab.extensions.tint)
         }
         guard let path = commandIconPath(command, in: owner) ?? owner.iconPath else {
             return .symbol("puzzlepiece.extension")
@@ -322,6 +322,19 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         return failed
     }
 
+    /// Store installs: the ones another Mac can fetch again by handle and name.
+    var storeInstalled: [InstalledExtension] {
+        let tracked = storeVersions.tracked
+        return installed.filter { tracked.contains($0.manifest.name) }
+    }
+
+    func installFromStore(handle: String, name: String) async throws {
+        guard let listing = try await ExtensionStoreClient().lookup(handle: handle, name: name) else {
+            throw ExtensionStoreError.notAnExtension
+        }
+        try await install(listing, onProgress: { _ in })
+    }
+
     /// Replaces only the extension's directory, so its preferences and storage carry over.
     private func installFromStore(
         _ listing: ExtensionListing,
@@ -345,18 +358,13 @@ final class ExtensionManager: ExtensionRuntimeDelegate, ExtensionHostContext {
         if backgroundRef?.extensionName == installedExtension.manifest.name {
             await abortBackgroundRun()
         }
-        let entryIDs = installedExtension.manifest.commands.map {
-            ExtensionCommandRef(
-                extensionName: installedExtension.manifest.name, commandName: $0.name
-            ).entryID
-        }
         ExtensionOAuthKeychain.removeAllTokens(extensionName: installedExtension.manifest.name)
         try? ExtensionCatalog.uninstall(installedExtension)
         storage.removeAll(extension: installedExtension.manifest.name)
         commandMetadata.removeAll(extension: installedExtension.manifest.name)
         untrack(installedExtension.manifest.name)
         appearances.set(nil, for: installedExtension.manifest.name)
-        onDidUninstall?(entryIDs)
+        onDidUninstall?(installedExtension.commandEntryIDs)
         await refresh()
     }
 

@@ -167,6 +167,17 @@ struct ExtensionStoreTests {
         check("contributors survive", firstPage?.listings.first?.contributors == ["A Contributor"])
         check("updated dates survive", firstPage?.listings.first?.updatedAt == Date(timeIntervalSince1970: 1000))
         check("README links survive", firstPage?.listings.first?.readmeURL?.lastPathComponent == "README.md")
+        if let listing = firstPage?.listings.first {
+            do {
+                let encoded = try JSONEncoder().encode(listing)
+                let received = try JSONDecoder().decode(ExtensionListing.self, from: encoded)
+                check("Settings IPC preserves commands and all Store metadata", received == listing)
+            } catch {
+                check("Store listing crosses Settings IPC: \(error)", false)
+            }
+        } else {
+            check("Store listing exists for Settings IPC", false)
+        }
         check("category searches quote multiword categories",
             ExtensionStoreResponse.scopedQuery("github", category: "Developer Tools") == "category:\"Developer Tools\" github")
         check("all categories leave ordinary searches alone",

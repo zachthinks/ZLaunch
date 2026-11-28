@@ -45,6 +45,7 @@ enum SettingsFileSchema {
         case .appearance: return bind(settings, \.appearance)
         case .paletteStyle: return bind(settings, \.paletteStyle)
         case .animationsEnabled: return bind(settings, \.animationsEnabled)
+        case .iconStyle: return bind(settings, \.iconStyle)
         case .interfaceSize: return bind(settings, \.interfaceSize)
         case .compactMode: return bind(settings, \.compactMode)
         case .compactBarCommands:
@@ -83,6 +84,8 @@ enum SettingsFileSchema {
         case .aiWebSearch: return bind(ai, \.webSearchEnabled)
         case .aiChoices: return bind(ai, \.choicesEnabled)
         case .aiExpandsReasoning: return bind(ai, \.expandsReasoning)
+        case .aiUsageMenuBar: return bind(ai, \.usageMenuBarEnabled)
+        case .aiUsageAlerts: return bind(ai, \.usageAlertsEnabled)
         case .aiSystemPrompt: return bind(ai, \.systemPrompt)
         case .aiSystemPromptEnabled: return bind(ai, \.systemPromptEnabled)
         case .aiRetention: return bind(ai, \.retention)
@@ -96,6 +99,7 @@ enum SettingsFileSchema {
             return bind(settings, \.fileSearchFilter) { FileSearchFilter(rawValue: $0) == nil ? nil : $0 }
         case .fileSearchEnabled: return bind(settings, \.fileSearchEnabled)
         case .fileSearchScopes: return bind(settings, \.fileSearchScopes)
+        case .fileSearchIncludesHiddenFiles: return bind(settings, \.fileSearchIncludesHiddenFiles)
         case .fileSearchIgnorePatterns: return bind(settings, \.fileSearchIgnorePatterns)
         case .fileSearchRemovedDefaultPatterns:
             return bind(settings, \.fileSearchRemovedDefaultPatterns)
@@ -186,6 +190,7 @@ extension EscapeKeyBehavior: SettingsFileRawValue {}
 extension CommandID: SettingsFileRawValue {}
 extension AppAppearance: SettingsFileRawValue {}
 extension PaletteStyle: SettingsFileRawValue {}
+extension IconStyle: SettingsFileRawValue {}
 extension AppLanguage: SettingsFileRawValue {}
 extension InterfaceSize: SettingsFileRawValue {}
 extension HyperKeyPhysicalKey: SettingsFileRawValue {}

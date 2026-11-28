@@ -592,6 +592,9 @@ final class ExtensionHostBridge: ExtensionHostAPI {
         guard let context else { throw ExtensionHostError.noActiveExtension }
         switch method {
         case "authorize":
+            guard context.activeLaunchType != .background else {
+                throw ExtensionHostError.unsupported("Signing in during a background refresh")
+            }
             guard let urlString = arguments.first?.stringValue, let url = URL(string: urlString) else {
                 throw ExtensionHostError.unsupported("authorize requires url")
             }

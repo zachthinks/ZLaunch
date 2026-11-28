@@ -59,6 +59,26 @@ for PAIR in "${RESOURCE_ENTITLEMENTS[@]}"; do
         fail "$NAME.app: $USAGE is declared but $ENTITLEMENT is not"
 done
 
+# A cloud-capable build must carry its own production container and profile.
+entitlement() { /usr/libexec/PlistBuddy -c "Print :$1" "$ENTITLEMENTS" 2>/dev/null; }
+if entitlement com.apple.developer.icloud-services >/dev/null ||
+    entitlement com.apple.developer.icloud-container-identifiers >/dev/null ||
+    entitlement com.apple.developer.icloud-container-environment >/dev/null ||
+    entitlement com.apple.developer.aps-environment >/dev/null; then
+    [ -f "$APP/Contents/embedded.provisionprofile" ] || fail "$NAME.app: no embedded provisioning profile"
+    [ "$(entitlement com.apple.developer.icloud-services:0)" = CloudKit ] ||
+        fail "$NAME.app: CloudKit service is missing"
+    [ "$(entitlement com.apple.developer.icloud-container-identifiers:0)" = "iCloud.$APP_ID" ] ||
+        fail "$NAME.app: its iCloud container is not iCloud.$APP_ID"
+    if entitlement com.apple.developer.icloud-container-identifiers:1 >/dev/null; then
+        fail "$NAME.app: unexpected additional iCloud container"
+    fi
+    [ "$(entitlement com.apple.developer.icloud-container-environment)" = Production ] ||
+        fail "$NAME.app: iCloud is not set to Production"
+    [ "$(entitlement com.apple.developer.aps-environment)" = production ] ||
+        fail "$NAME.app: push is not set to production"
+fi
+
 if [ "$STATUS" -eq 0 ]; then
     echo "✓ $NAME.app is notarizable and its prompts are entitled"
 fi

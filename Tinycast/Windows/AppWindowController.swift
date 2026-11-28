@@ -19,6 +19,7 @@ final class AppWindowController: NSObject, NSWindowDelegate {
     private let autosaveName: String?
     private let activation: ActivationPolicy?
     private let closesOnEscape: Bool
+    private let onClose: (() -> Void)?
     private var window: NSWindow?
     var onCloseRequested: (() -> Bool)?
     /// Rebuilt with the window, so a chrome's state never outlives the window it decorated.
@@ -27,7 +28,8 @@ final class AppWindowController: NSObject, NSWindowDelegate {
     /// The opening size is also the resize floor unless a smaller `minimumSize` is named.
     init(
         title: String, contentSize: CGSize, minimumSize: CGSize? = nil, resizable: Bool = false,
-        autosaveName: String? = nil, activation: ActivationPolicy?, closesOnEscape: Bool = false
+        autosaveName: String? = nil, activation: ActivationPolicy?, closesOnEscape: Bool = false,
+        onClose: (() -> Void)? = nil
     ) {
         self.title = title
         self.contentSize = contentSize
@@ -36,15 +38,16 @@ final class AppWindowController: NSObject, NSWindowDelegate {
         self.autosaveName = autosaveName
         self.activation = activation
         self.closesOnEscape = closesOnEscape
+        self.onClose = onClose
     }
 
     /// Returns `true` when a window was built, `false` when an already-open one was re-raised.
     @discardableResult
     func show<Content: View>(
-        chrome: WindowChrome? = nil, @ViewBuilder content: () -> Content
+        chrome: WindowChrome? = nil, orderFront: Bool = true, @ViewBuilder content: () -> Content
     ) -> Bool {
         let root = content()
-        return show(chrome: chrome) {
+        return show(chrome: chrome, orderFront: orderFront) {
             let hosting = NSHostingController(rootView: root.motionScope())
             // Keep the window's size authoritative: an unconstrained fill would drive the frame.
             hosting.sizingOptions = []
@@ -54,9 +57,11 @@ final class AppWindowController: NSObject, NSWindowDelegate {
 
     /// A prebuilt controller; Settings needs one to bridge its SwiftUI toolbar into the window.
     @discardableResult
-    func show(chrome: WindowChrome? = nil, contentViewController: () -> NSViewController) -> Bool {
+    func show(
+        chrome: WindowChrome? = nil, orderFront: Bool = true, contentViewController: () -> NSViewController
+    ) -> Bool {
         if let window {
-            raise(window)
+            if orderFront { raise(window) }
             return false
         }
         activation?.windowWillOpen()
@@ -64,7 +69,7 @@ final class AppWindowController: NSObject, NSWindowDelegate {
         self.chrome = chrome
         self.window = window
         activation?.windowDidOpen(window)
-        raise(window)
+        if orderFront { raise(window) }
         return true
     }
 
@@ -104,6 +109,7 @@ final class AppWindowController: NSObject, NSWindowDelegate {
         self.window = nil
         self.chrome = nil
         activation?.windowDidClose(window)
+        onClose?()
     }
 
     // MARK: - Private
@@ -146,7 +152,7 @@ final class AppWindowController: NSObject, NSWindowDelegate {
 
     private func raise(_ window: NSWindow) {
         if window.isMiniaturized { window.deminiaturize(nil) }
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         window.makeKeyAndOrderFront(nil)
         // `NSApp.activate` is async, so re-assert next turn — never onto a window closed since.
         DispatchQueue.main.async { [weak self, weak window] in

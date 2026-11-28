@@ -4,9 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-DERIVED=build/strings
+DERIVED="${DERIVED:-build/strings}"
 xcodebuild build -project Tinycast.xcodeproj -scheme Tinycast -configuration Debug \
-    CODE_SIGNING_ALLOWED=NO -derivedDataPath "$DERIVED" -quiet
+    CODE_SIGNING_ALLOWED=NO -destination "generic/platform=macOS" -derivedDataPath "$DERIVED" -quiet
 
 # A read loop rather than `mapfile`, which is bash 4 — macOS ships bash 3.2.
 args=()

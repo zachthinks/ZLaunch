@@ -1,7 +1,7 @@
 import Foundation
 
 /// One extension as the store lists it, before anything is downloaded.
-struct ExtensionListing: Identifiable, Hashable, Sendable {
+struct ExtensionListing: Codable, Identifiable, Hashable, Sendable {
     let id: String
     /// The manifest `name`, which is what an install is keyed by.
     let name: String
@@ -27,7 +27,7 @@ struct ExtensionListing: Identifiable, Hashable, Sendable {
     var contributors: [String] = []
     var updatedAt: Date?
 
-    struct Command: Hashable, Sendable {
+    struct Command: Codable, Hashable, Sendable {
         let name: String
         let title: String
         let summary: String

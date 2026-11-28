@@ -51,3 +51,20 @@ assert.match(migrationNotes, /Tinycast-only bundle-ID migration instructions bel
 assert.ok(migrationNotes.indexOf("ZLaunch keeps its existing app identity") < migrationNotes.indexOf(migrationBody));
 assert.ok(!initial.includes("migration instructions"), "Do not add unrelated migration guidance to other releases.");
 console.log("Upstream bundle migration guidance is explicitly scoped away from ZLaunch.");
+
+const cloudMetadata = { ...metadata, upstream_tag: "v0.17.0" };
+const cloudBody = "## iCloud sync\nSync your data between Macs with iCloud.";
+const cloudUpstream = { ...upstream, tagName: cloudMetadata.upstream_tag, body: cloudBody,
+  url: `https://github.com/abue-ammar/tinycast/releases/tag/${cloudMetadata.upstream_tag}` };
+for (const prior of [previous, { ...previous, upstreamTag: cloudMetadata.upstream_tag }]) {
+  const cloudNotes = renderReleaseNotes({ metadata: cloudMetadata, commit: sha,
+    upstream: cloudUpstream, previous: prior });
+  assert.match(cloudNotes, /iCloud sync is unavailable in this ZLaunch build/);
+  assert.match(cloudNotes, /upstream cloud-sync implementation is retained/);
+  assert.match(cloudNotes, /Secure Items remain local to this Mac/);
+  assert.ok(cloudNotes.includes(cloudBody), "Keep the complete attributed upstream cloud notes.");
+  assert.ok(cloudNotes.indexOf("iCloud sync is unavailable") < cloudNotes.indexOf(cloudBody),
+    "Explain ZLaunch availability before upstream features, including same-base updates.");
+}
+assert.ok(!initial.includes("iCloud sync is unavailable"), "Scope the caveat to the v0.17.0 integration.");
+console.log("v0.17.0 cloud availability and local Secure Items are clear before attributed upstream notes.");

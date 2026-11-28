@@ -86,3 +86,6 @@ and mirrored as secureItems.idleSeconds and secureItems.clipboardSeconds in sett
 They are excluded from backup imports so an import cannot silently extend these limits.
 No lock-on-dismiss preference is provided. Authentication restores key status only for
 the current operation and a still-visible Secure Items screen.
+
+Saved rows show names and tags on one compact line with a Show/Hide button. Values stay masked
+until deliberately revealed and hide again on search, selection changes, dismissal or locking.
