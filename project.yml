@@ -1,5 +1,6 @@
 name: Tinycast
 options:
+  xcodeVersion: "26.0"
   bundleIdPrefix: com.abueammar.tinycast
   deploymentTarget:
     macOS: "26.0"
