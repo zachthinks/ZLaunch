@@ -53,8 +53,8 @@ jobs:
           if [ "$BRANCH" != custom/main ]; then
             git push origin "$BRANCH"
             printf '%s\n' 'An upstream release has been merged into the custom branch. Automated checks must pass before merging. UI and updater changes need a manual smoke check.' > build/sync-pr.md
-            if [ "$(gh pr list --base custom/main --head "$BRANCH" --state open --json number --jq 'length')" = 0 ]; then
-              gh pr create --base custom/main --head "$BRANCH" --title 'Update ZLaunch from upstream' --body-file build/sync-pr.md
+            if [ "$(gh pr list --repo "$GITHUB_REPOSITORY" --base custom/main --head "$BRANCH" --state open --json number --jq 'length')" = 0 ]; then
+              gh pr create --repo "$GITHUB_REPOSITORY" --base custom/main --head "$BRANCH" --title 'Update ZLaunch from upstream' --body-file build/sync-pr.md
             fi
             echo "candidate=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           fi

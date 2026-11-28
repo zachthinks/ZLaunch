@@ -135,6 +135,9 @@ export function verifyWorkflowPolicy(workflows) {
         assert.match(body, /^      actions: read$/m);
       }
       if (name === "custom-sync.yml" && job === "sync") {
+        for (const command of ["list", "create"]) {
+          assert.ok(body.includes(`gh pr ${command} --repo "$GITHUB_REPOSITORY" --base custom/main`));
+        }
         assert.match(body, /VERIFY_CURRENT_RELEASE: \$\{\{ inputs.verify_current_release \}\}/);
         assert.match(body, /EXPECTED_COMMIT: \$\{\{ inputs.expected_commit \}\}/);
         assert.match(body, /if \[ "\$VERIFY_CURRENT_RELEASE" = true \]; then\n            node Custom\/prepare-custom-release.mjs\n            exit 0\n          fi/);

@@ -92,3 +92,10 @@ rejects("custom-checks.yml", "fetch-depth: 0", "fetch-depth: 1");
 rejects("custom-checks.yml", 'run: test "$(git rev-parse HEAD)" = "$EXPECTED_CHECK_COMMIT"', "run: true");
 rejects("custom-sync.yml", "reuse_push_checks: ${{ inputs.verify_current_release == true }}", "reuse_push_checks: true");
 console.log("Exact-commit check reuse, fresh full checks, and failure propagation mutations rejected.");
+
+for (const command of ["list", "create"]) {
+  rejects("custom-sync.yml", `gh pr ${command} --repo "$GITHUB_REPOSITORY"`, `gh pr ${command}`);
+  rejects("custom-sync.yml", `gh pr ${command} --repo "$GITHUB_REPOSITORY"`,
+    `gh pr ${command} --repo abue-ammar/tinycast`);
+}
+console.log("Sync pull requests stay explicitly scoped to the custom repository.");
