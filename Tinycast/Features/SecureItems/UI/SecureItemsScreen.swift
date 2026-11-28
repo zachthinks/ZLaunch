@@ -71,7 +71,9 @@ struct SecureItemsScreen: PaletteScreen {
                 PopoverMenuItem(title: String(localized: "Edit"), systemImage: "pencil", shortcut: "⌘E") {
                     coordinator.edit(item)
                 },
-                PopoverMenuItem(title: String(localized: "Reveal / Hide"), systemImage: "eye") {
+                PopoverMenuItem(
+                    title: coordinator.revealedID == item.id ? String(localized: "Hide") : String(localized: "Show"),
+                    systemImage: coordinator.revealedID == item.id ? "eye.slash" : "eye") {
                     coordinator.reveal(item)
                 },
                 PopoverMenuItem(title: String(localized: "Delete"), systemImage: "trash", isDestructive: true) {
@@ -133,8 +135,11 @@ private struct SecureItemsContent: View {
                 list
             }
         }
-        .onChange(of: vm.query) { coordinator.touch() }
-        .onChange(of: vm.selection) { coordinator.revealedID = nil; coordinator.touch() }
+        .onChange(of: vm.query) { coordinator.hideRevealedValue(); coordinator.touch() }
+        .onChange(of: rows.indices.contains(selection) ? rows[selection].id : nil) { _, id in
+            coordinator.selectionChanged(to: id)
+        }
+        .onDisappear { coordinator.hideRevealedValue() }
     }
 
     private var list: some View {
@@ -149,40 +154,11 @@ private struct SecureItemsContent: View {
                 ScrollView {
                     LazyVStack(spacing: metrics.spacing.xs) {
                         ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
-                            VStack(alignment: .leading, spacing: metrics.spacing.sm) {
-                                HStack {
-                                    SymbolImage(name: item.value.hasPrefix("https://") || item.value.hasPrefix("http://") ? "link"
-                                                : item.value.contains("\n") ? "note.text" : "key",
-                                                size: metrics.size.resultRowIcon)
-                                    Text(item.name).lineLimit(1)
-                                    Spacer()
-                                }
-                                if !item.tags.isEmpty {
-                                    HStack(spacing: metrics.spacing.xs) {
-                                        ForEach(item.tags.prefix(3), id: \.self) { tag in
-                                            Text(verbatim: tag).font(metrics.typography.rowTrailing).lineLimit(1)
-                                                .padding(.horizontal, metrics.spacing.sm)
-                                                .padding(.vertical, metrics.spacing.xxs)
-                                                .background(Theme.Colors.controlSurface, in: Capsule())
-                                        }
-                                        if item.tags.count > 3 {
-                                            Text(verbatim: "+\(item.tags.count - 3)")
-                                                .font(metrics.typography.rowTrailing)
-                                        }
-                                    }.foregroundStyle(Theme.Colors.textSecondary)
-                                }
-                                if coordinator.revealedID == item.id {
-                                    Text(verbatim: item.value).font(.system(.body, design: .monospaced))
-                                        .lineLimit(8)
-                                }
-                            }
-                            .padding(metrics.spacing.md)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(index == selection ? Theme.Colors.selection : .clear)
-                            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.row))
-                            .contentShape(Rectangle())
-                            .onTapGesture { vm.selection = index; coordinator.touch() }
-                            .simultaneousGesture(TapGesture(count: 2).onEnded { coordinator.copy(item) })
+                            SecureItemRow(item: item, isSelected: index == selection,
+                                          isRevealed: coordinator.revealedID == item.id,
+                                          select: { vm.selection = index; coordinator.touch() },
+                                          copy: { coordinator.copy(item) },
+                                          reveal: { vm.selection = index; coordinator.reveal(item) })
                             .id(item.id.uuidString)
                         }
                         if rows.isEmpty {

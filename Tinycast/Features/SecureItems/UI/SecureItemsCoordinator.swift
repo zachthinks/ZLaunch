@@ -11,8 +11,10 @@ final class SecureItemsCoordinator {
     private(set) var draft: SecureItem?
     var settingsField = 0
     var editorField = 0
-    var isShowingSettings = false
-    var revealedID: UUID?
+    var isShowingSettings = false {
+        didSet { if isShowingSettings { hideRevealedValue() } }
+    }
+    private(set) var revealedID: UUID?
     private let keychain: any SecureItemsRepository
     private let waitForIdle: @MainActor (Int) async throws -> Void
     private let authenticate: @MainActor (SecureItemsAuthentication) async throws -> Bool
@@ -207,8 +209,15 @@ final class SecureItemsCoordinator {
         core.paletteCoordinator.hidePalette()
     }
 
+    func hideRevealedValue() { revealedID = nil }
+
+    func selectionChanged(to id: UUID?) {
+        if revealedID != id { hideRevealedValue() }
+        touch()
+    }
+
     func reveal(_ item: SecureItem) {
-        guard isUnlocked, !isBusy else { return }
+        guard isUnlocked, !isBusy, items.contains(where: { $0.id == item.id }) else { return }
         touch()
         revealedID = revealedID == item.id ? nil : item.id
     }

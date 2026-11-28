@@ -32,6 +32,28 @@ struct TestSecureRepository: SecureItemsRepository {
         await settle(coordinator)
         precondition(coordinator.isUnlocked && coordinator.items == [original])
         precondition(core.paletteCoordinator.restoredFocusCount == 1, "Authentication must restore palette focus")
+        precondition(coordinator.revealedID == nil, "Unlock must keep saved values hidden")
+        coordinator.reveal(original)
+        precondition(coordinator.revealedID == original.id, "Show reveals the requested saved item")
+        coordinator.selectionChanged(to: original.id)
+        precondition(coordinator.revealedID == original.id, "Selecting the revealed row keeps its explicit reveal")
+        coordinator.reveal(original)
+        precondition(coordinator.revealedID == nil, "Hide masks the saved item again")
+        coordinator.reveal(SecureItem(name: "missing", value: "synthetic-missing"))
+        precondition(coordinator.revealedID == nil, "Only current saved items can be revealed")
+        coordinator.reveal(original)
+        coordinator.selectionChanged(to: UUID())
+        precondition(coordinator.revealedID == nil, "Changing items clears reveal")
+        coordinator.reveal(original)
+        coordinator.hideRevealedValue()
+        precondition(coordinator.revealedID == nil, "Search changes and view dismissal clear reveal")
+        coordinator.reveal(original)
+        coordinator.isShowingSettings = true
+        precondition(coordinator.revealedID == nil, "Entering settings clears reveal")
+        coordinator.isShowingSettings = false
+        coordinator.reveal(original)
+        coordinator.edit(original)
+        precondition(coordinator.revealedID == nil, "Editing clears list reveal")
         coordinator.edit(original)
         coordinator.reveal(original)
         coordinator.isShowingSettings = true
@@ -52,6 +74,8 @@ struct TestSecureRepository: SecureItemsRepository {
         coordinator.lock()
         precondition(coordinator.items.isEmpty && coordinator.draft == nil && coordinator.revealedID == nil)
         precondition(!coordinator.isUnlocked)
+        coordinator.reveal(original)
+        precondition(coordinator.revealedID == nil, "Locked items cannot be revealed")
         let late = SecureItemsCoordinator(
             core: core, keychain: TestSecureRepository(initial: [original]),
             clipboard: SecureItemsClipboard(pasteboard: board), authenticate: { _ in
