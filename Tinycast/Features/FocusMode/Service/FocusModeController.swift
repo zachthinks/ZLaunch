@@ -119,7 +119,9 @@ final class FocusModeController {
             FocusModePolicy.Screen(frame: flip($0.frame), visibleFrame: flip($0.visibleFrame))
         }
         guard let plan = FocusModePolicy.plan(windows: windows, activePID: application.processIdentifier,
-                                              screens: choices, highlightApp: options.highlightApp) else {
+                                              screens: choices, highlightApp: options.highlightApp,
+                                              focusedWindowID: tracker.focusedWindowID,
+                                              requiresFocusedWindow: tracker.requiresFocusedWindow) else {
             hide()
             return
         }
@@ -151,17 +153,17 @@ final class FocusModeController {
             suspensionReasons.insert(name)
             isRevealed = false
             onSuspend?()
+            hide()
         } else if name == NSWorkspace.didWakeNotification {
             suspensionReasons.remove(NSWorkspace.willSleepNotification)
         } else if name == NSWorkspace.sessionDidBecomeActiveNotification {
             suspensionReasons.remove(NSWorkspace.sessionDidResignActiveNotification)
         }
-        hide()
         refresh()
     }
 
     private func makePanel() -> NSPanel {
-        let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+        let panel = FocusModePanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
                             backing: .buffered, defer: false)
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -175,4 +177,10 @@ final class FocusModeController {
         panel.contentView = FocusModeBackdropView(frame: .zero)
         return panel
     }
+}
+
+@MainActor
+private final class FocusModePanel: NSPanel {
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
 }

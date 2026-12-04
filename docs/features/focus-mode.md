@@ -36,13 +36,19 @@ value. New behavior is opt-in and the original defaults remain unchanged.
   behind the target window. It never changes focus or moves another app's windows.
 - Its frame is the monitor's `visibleFrame`, excluding the menu bar and Dock. System
   menus also remain above its normal window level.
-- No screenshots, window titles, Screen Recording grant or private API are used.
+- No screenshots, window titles or Screen Recording grant are used.
   `CGWindowListCopyWindowInfo` supplies window order, PID and bounds. An existing
   Accessibility grant enables AX focus-window notifications; no automatic prompt is
   shown and polling remains available without permission or for unsupported apps.
+  With permission, the focused AX window is matched to CG window order through the
+  existing window-management ID helper. A temporarily absent focused window hides
+  the effect instead of selecting a different window on another monitor.
 - The panel belongs to one Space and moves when ordered behind the new target; it
   does not cover the incoming desktop throughout a Space animation. An unchanged
   target still checks actual window order and repairs an overlay above it.
+- Workspace notifications refresh in place; an unchanged target on an unaffected
+  monitor is not hidden and re-shown. Only suspension, reveal or an unavailable target
+  hides the panel. The panel cannot become key or main.
 - App, Space and AX focus notifications refresh promptly. A common-run-loop timer
   repairs window-order drift and follows moves/resizes: 400 ms when focus notifications
   are supported, otherwise 200 ms. AX requests use a bounded messaging timeout. Trust

@@ -13,25 +13,11 @@ final class WindowSpaceDragRunner {
     }
 
     func move(_ target: WindowSpaceTarget, to destination: UInt64, isEnabled: () -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(2)
-        let modifiers: CGEventFlags = [.maskCommand, .maskControl, .maskAlternate, .maskShift, .maskSecondaryFn]
-        while !CGEventSource.flagsState(.hidSystemState).isDisjoint(with: modifiers)
-            || CGEventSource.buttonState(.hidSystemState, button: .left)
-            || CGEventSource.buttonState(.hidSystemState, button: .right) {
-            try Task.checkCancellation()
-            guard isEnabled(), ContinuousClock.now < deadline else { throw Failure.unavailable }
-            try await Task.sleep(for: .milliseconds(20))
-        }
         try Task.checkCancellation()
         guard isEnabled(), target.isAlive,
             let pointer = CGEvent(source: nil)?.location,
             let source = CGEventSource(stateID: .privateState),
-            WindowSpaceAccess.spaces(of: target.windowID) == [target.sourceID],
-            display(target)?.currentID == target.sourceID else { throw Failure.unavailable }
-        target.focus()
-        try await Task.sleep(for: .milliseconds(50))
-        try Task.checkCancellation()
-        guard isEnabled(), target.isAlive, let point = target.dragPoint, target.canDrag(at: point),
+            let point = target.dragPoint, target.canDrag(at: point),
             WindowSpaceAccess.spaces(of: target.windowID) == [target.sourceID],
             display(target)?.currentID == target.sourceID else { throw Failure.unavailable }
         Self.mouse(.leftMouseDown, at: point, source: source)
@@ -40,24 +26,24 @@ final class WindowSpaceDragRunner {
             CGWarpMouseCursorPosition(pointer)
         }
         defer { stop() }
-        try await Task.sleep(for: .milliseconds(20))
+        try await Task.sleep(for: .milliseconds(1))
         for _ in 0..<32 {
             try Task.checkCancellation()
-            guard isEnabled(), target.isAlive, let current = display(target),
+            guard isEnabled(), let current = display(target),
                 let active = current.currentID, let from = current.spaceIDs.firstIndex(of: active),
                 let to = current.spaceIDs.firstIndex(of: destination),
                 current.desktops.contains(where: { $0.id == destination }) else { throw Failure.unavailable }
+            if active == destination { return }
+            guard target.isAlive else { throw Failure.unavailable }
             if current.desktops.contains(where: { $0.id == active }),
                 WindowSpaceAccess.spaces(of: target.windowID) != [active] { throw Failure.unavailable }
-            if active == destination { return }
             try await pressArrow(from < to ? 124 : 123, source: source)
             let deadline = ContinuousClock.now + .seconds(3)
             while display(target)?.currentID == active {
                 try Task.checkCancellation()
                 guard isEnabled(), ContinuousClock.now < deadline else { throw Failure.timeout }
-                try await Task.sleep(for: .milliseconds(20))
+                try await Task.sleep(for: .milliseconds(10))
             }
-            try await Task.sleep(for: .milliseconds(150))
         }
         throw Failure.timeout
     }

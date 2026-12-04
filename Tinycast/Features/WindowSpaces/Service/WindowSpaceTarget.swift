@@ -101,15 +101,6 @@ struct WindowSpaceTarget {
         guard let window else { return false }
         return AXWindowAccess.windowID(of: window) == windowID
     }
-
-    func restorePosition() {
-        switch surface {
-        case .own(let window):
-            window.setFrameOrigin(AXGeometry(screens: NSScreen.screens).flip(originalFrame).origin)
-        case .external(_, _, let window):
-            _ = AXWindowAccess.setPosition(originalFrame.origin, on: window)
-        }
-    }
 }
 
 private extension Array {

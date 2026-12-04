@@ -503,9 +503,15 @@ run SystemActionTests      Tinycast/Features/SystemActions/Model/SystemAction.sw
 run MicrophoneMuteTests    Tinycast/Features/SystemActions/Service/SystemActionFailure.swift \
                            Tinycast/Features/SystemActions/Service/SystemActionRunner+Microphone.swift
 run VolumeTests            Tinycast/Features/SystemActions/Model/VolumeLevel.swift
+run index SpaceMoveLiveProbe Tinycast/Features/WindowManagement/Service/WindowSpaceAccess.swift
 run WindowSpaceSelectionTests Tinycast/Features/WindowSpaces/Model/WindowSpaceSelection.swift
 run FocusModeTests         Tinycast/Features/FocusMode/Model/FocusModePolicy.swift
 run index FocusModeControllerProbe Tinycast/Features/FocusMode/Model/FocusModePolicy.swift \
+                           Tinycast/Features/WindowManagement/Model/WindowCommand.swift \
+                           Tinycast/Features/WindowManagement/Model/WindowCycle.swift \
+                           Tinycast/Platform/LocalizedResource.swift \
+                           Tinycast/Features/WindowManagement/Service/AXWindowAccess.swift \
+                           Tinycast/Features/WindowManagement/Model/WindowPlacementEngine.swift \
                            Tinycast/Features/FocusMode/Service/FocusModeController.swift \
                            Tinycast/Features/FocusMode/Service/FocusModeTracker.swift \
                            Tinycast/Features/FocusMode/Service/FocusModeBackdropView.swift \

@@ -10,6 +10,19 @@ final class FocusModeTracker {
     private var trusted = false
     private var running = false
 
+    var requiresFocusedWindow: Bool { trusted }
+
+    var focusedWindowID: UInt32? {
+        guard trusted, let observedPID else { return nil }
+        if observedPID == ProcessInfo.processInfo.processIdentifier {
+            return NSApp.keyWindow.flatMap { $0.canBecomeMain ? UInt32($0.windowNumber) : nil }
+        }
+        let application = AXWindowAccess.application(for: observedPID, timeout: 0.05)
+        guard let window = AXWindowAccess.element(application, kAXFocusedWindowAttribute) else { return nil }
+        AXUIElementSetMessagingTimeout(window, 0.05)
+        return AXWindowAccess.windowID(of: window)
+    }
+
     func update(pid: pid_t?) {
         running = true
         let trusted = AXIsProcessTrusted()

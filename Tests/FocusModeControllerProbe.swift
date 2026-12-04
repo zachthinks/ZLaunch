@@ -45,6 +45,17 @@ struct FocusModeControllerProbe {
                 exit(1)
             }
             print("Overlay \(panel.windowNumber), target \(window.windowNumber)")
+            if panel.canBecomeKey || panel.canBecomeMain {
+                print("FAIL: Focus Mode overlay can claim application focus")
+                failures += 1
+            }
+            let focusedWindow = app.keyWindow
+            NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.activeSpaceDidChangeNotification,
+                                                       object: nil)
+            if app.keyWindow !== focusedWindow || !panel.isVisible {
+                print("FAIL: unrelated Space notification disturbed focus or hid the overlay")
+                failures += 1
+            }
             if panel.collectionBehavior.contains(.canJoinAllSpaces) {
                 print("FAIL: overlay spans incoming and outgoing Spaces")
                 failures += 1

@@ -73,8 +73,7 @@ final class WindowSpaceCoordinator {
                 try validate(captured, selection: selection, destination: destination, beforeMove: true)
                 if directDestination != nil {
                     try await dragRunner.move(captured, to: destination) { settings.windowManagementEnabled }
-                    try await WindowSpaceAccess.verify(windowID: captured.windowID, on: destination)
-                    captured.restorePosition()
+                    return
                 } else {
                     try await WindowSpaceAccess.move(windowID: captured.windowID, to: destination)
                     try validate(captured, selection: selection, destination: destination, beforeMove: false)

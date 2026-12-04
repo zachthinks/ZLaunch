@@ -31,9 +31,13 @@ adds an awaited, cancellable step with a destination-monitor event location.
 The picker is a small feature-owned accessory in the existing dialog surface.
 
 The direct commands use `WindowSpaceDragRunner`, adapting Hammerspoon MoveSpaces’
-hold-titlebar → native Space shortcut → release sequence to Swift. They wait for the
-triggering modifiers to release, hit-test the captured window before pressing, and
-restore the pointer afterward. Each transition is bounded and cancellation releases
+hold-titlebar → native Space shortcut → release sequence to Swift. They hit-test the captured window before pressing and restore the pointer afterward.
+Like MoveSpaces, they pause 1 ms after mouse-down, hold the generated Space key for
+200 ms, and poll the active Space every 10 ms. They release as soon as the destination
+is active, without activating apps, rewriting window positions, waiting for physical
+modifier release, or performing the layout mover's two 300 ms stability checks.
+The native Control–Arrow chord matches the default Mission Control bindings; the
+upstream Spoon uses Command–Control–Arrow for its configured bindings. Each transition is bounded and cancellation releases
 both the synthetic key and mouse button. The existing layout mover is unchanged.
 Control–Left/Right Arrow must be enabled for Mission Control; macOS controls the
 animation, including Reduce Motion. Unsupported/custom title bars fail without clicking

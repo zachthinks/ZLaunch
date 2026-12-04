@@ -46,6 +46,17 @@ struct FocusModeTests {
             activePID: 20, screens: [screen, other], highlightApp: true)
         precondition(appPlan?.windowID == 8, "App mode orders below the app's backmost window on its monitor")
         precondition(appPlan?.frame == other.visibleFrame)
+        let sameAppOtherMonitor = FocusModePolicy.Window(id: 9, pid: 20, layer: 0,
+            frame: background.frame, alpha: 1)
+        precondition(FocusModePolicy.plan(windows: [sameAppOtherMonitor], activePID: 20,
+            screens: [screen, other], focusedWindowID: 2, requiresFocusedWindow: true) == nil,
+            "A window disappearing during a Space switch must not redirect blur to another monitor")
+        precondition(FocusModePolicy.plan(windows: [sameAppOtherMonitor, front], activePID: 20,
+            screens: [screen, other], focusedWindowID: 2)?.windowID == 2,
+            "AX focus wins over cross-display CG window ordering")
+        precondition(FocusModePolicy.plan(windows: [sameAppOtherMonitor], activePID: 20,
+            screens: [screen, other], requiresFocusedWindow: true) == nil,
+            "An unresolved focused window must not blur a different window")
         var options = FocusModePolicy.Options()
         options.strength = 42
         options.darkStrength = 83

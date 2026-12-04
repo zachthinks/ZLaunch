@@ -52,9 +52,12 @@ enum FocusModePolicy {
     }
 
     static func plan(windows: [Window], activePID: Int32, screens: [Screen],
-                     highlightApp: Bool = false) -> Plan? {
+                     highlightApp: Bool = false, focusedWindowID: UInt32? = nil,
+                     requiresFocusedWindow: Bool = false) -> Plan? {
+        guard !requiresFocusedWindow || focusedWindowID != nil else { return nil }
         guard let window = windows.first(where: {
             $0.pid == activePID && $0.layer == 0 && $0.alpha > 0 && !$0.frame.isEmpty
+                && (focusedWindowID == nil || $0.id == focusedWindowID)
         }), let screen = screens.max(by: {
             area($0.frame.intersection(window.frame)) < area($1.frame.intersection(window.frame))
         }), area(screen.frame.intersection(window.frame)) > 0 else { return nil }
