@@ -32,6 +32,34 @@ struct FocusModeTests {
         precondition(FocusModePolicy.strength(-1) == 0)
         precondition(FocusModePolicy.strength(101) == 100)
         precondition(FocusModePolicy.strength(65) == 65)
+        precondition(FocusModePolicy.isDirectlyBelowTarget(overlayID: 9, targetID: 2, windowIDs: [3, 2, 9, 1]))
+        precondition(!FocusModePolicy.isDirectlyBelowTarget(overlayID: 9, targetID: 2, windowIDs: [9, 2, 1]),
+                     "An unchanged target can drift behind the overlay during a Space transition")
+        precondition(!FocusModePolicy.isDirectlyBelowTarget(overlayID: 9, targetID: 2, windowIDs: [2, 1]),
+                     "An overlay on another Space must be ordered onto the active Space")
+        precondition(!FocusModePolicy.isDirectlyBelowTarget(overlayID: nil, targetID: 2, windowIDs: [2, 1]))
+        precondition(!FocusModePolicy.isDirectlyBelowTarget(overlayID: 9, targetID: 2, windowIDs: [2, 1, 9]),
+                     "A background window slipping above the overlay must become blurred again")
+        let appBack = FocusModePolicy.Window(id: 8, pid: 20, layer: 0,
+            frame: CGRect(x: 1600, y: 150, width: 700, height: 500), alpha: 1)
+        let appPlan = FocusModePolicy.plan(windows: [menu, front, background, appBack],
+            activePID: 20, screens: [screen, other], highlightApp: true)
+        precondition(appPlan?.windowID == 8, "App mode orders below the app's backmost window on its monitor")
+        precondition(appPlan?.frame == other.visibleFrame)
+        var options = FocusModePolicy.Options()
+        options.strength = 42
+        options.darkStrength = 83
+        options.tint = "warm"
+        options.darkTint = "cool"
+        precondition(options.appearance(isDark: true).strength == 42, "Shared settings preserve existing strength")
+        options.separateAppearance = true
+        precondition(options.appearance(isDark: true).strength == 83)
+        precondition(options.appearance(isDark: true).tint == "cool")
+        precondition(options.appearance(isDark: false).tint == "warm")
+        options.strength = -10
+        options.tint = "invalid"
+        precondition(options.appearance(isDark: false).strength == 0)
+        precondition(options.appearance(isDark: false).tint == "neutral")
         print("PASS: Focus Mode window selection, monitor bounds, fullscreen, missing target, strength bounds")
     }
 }

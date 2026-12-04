@@ -616,6 +616,30 @@ final class AppSettings {
         didSet { defaults.set(focusModeEnabled, forKey: Key.focusModeEnabled.rawValue) }
     }
 
+    var focusModeHighlightApp: Bool {
+        didSet { defaults.set(focusModeHighlightApp, forKey: Key.focusModeHighlightApp.rawValue) }
+    }
+
+    var focusModeDimOnly: Bool {
+        didSet { defaults.set(focusModeDimOnly, forKey: Key.focusModeDimOnly.rawValue) }
+    }
+
+    var focusModeSeparateAppearance: Bool {
+        didSet { defaults.set(focusModeSeparateAppearance, forKey: Key.focusModeSeparateAppearance.rawValue) }
+    }
+
+    var focusModeDarkStrength: Int {
+        didSet { defaults.set(focusModeDarkStrength, forKey: Key.focusModeDarkStrength.rawValue) }
+    }
+
+    var focusModeTint: String {
+        didSet { defaults.set(focusModeTint, forKey: Key.focusModeTint.rawValue) }
+    }
+
+    var focusModeDarkTint: String {
+        didSet { defaults.set(focusModeDarkTint, forKey: Key.focusModeDarkTint.rawValue) }
+    }
+
     var focusModeStrength: Int {
         didSet { defaults.set(focusModeStrength, forKey: Key.focusModeStrength.rawValue) }
     }
@@ -810,6 +834,12 @@ final class AppSettings {
         case .windowManagementShowInLauncher: adopt(\.windowManagementShowInLauncher, from: stored)
         case .focusModeEnabled: adopt(\.focusModeEnabled, from: stored)
         case .focusModeStrength: adopt(\.focusModeStrength, from: stored)
+        case .focusModeHighlightApp: adopt(\.focusModeHighlightApp, from: stored)
+        case .focusModeDimOnly: adopt(\.focusModeDimOnly, from: stored)
+        case .focusModeSeparateAppearance: adopt(\.focusModeSeparateAppearance, from: stored)
+        case .focusModeDarkStrength: adopt(\.focusModeDarkStrength, from: stored)
+        case .focusModeTint: adopt(\.focusModeTint, from: stored)
+        case .focusModeDarkTint: adopt(\.focusModeDarkTint, from: stored)
         case .windowGap: adopt(\.windowGap, from: stored)
         case .windowCycle: adopt(\.windowCycle, from: stored)
         case .windowWrapsDisplays: adopt(\.windowWrapsDisplays, from: stored)
@@ -1097,6 +1127,14 @@ final class AppSettings {
             defaults.stringArray(forKey: Key.menuSearchDisabledApps.rawValue) ?? []
         menuSearchShowsAppleMenu = defaults.bool(forKey: Key.menuSearchShowsAppleMenu.rawValue)
         focusModeEnabled = defaults.bool(forKey: Key.focusModeEnabled.rawValue)
+        focusModeHighlightApp = defaults.bool(forKey: Key.focusModeHighlightApp.rawValue)
+        focusModeDimOnly = defaults.bool(forKey: Key.focusModeDimOnly.rawValue)
+        focusModeSeparateAppearance = defaults.bool(forKey: Key.focusModeSeparateAppearance.rawValue)
+        focusModeDarkStrength = min(100, max(0, defaults.object(forKey: Key.focusModeDarkStrength.rawValue) as? Int ?? 65))
+        let focusModeTintValue = defaults.string(forKey: Key.focusModeTint.rawValue) ?? "neutral"
+        focusModeTint = ["neutral", "warm", "cool"].contains(focusModeTintValue) ? focusModeTintValue : "neutral"
+        let focusModeDarkTintValue = defaults.string(forKey: Key.focusModeDarkTint.rawValue) ?? "neutral"
+        focusModeDarkTint = ["neutral", "warm", "cool"].contains(focusModeDarkTintValue) ? focusModeDarkTintValue : "neutral"
         focusModeStrength = min(100, max(0, defaults.object(forKey: Key.focusModeStrength.rawValue) as? Int ?? 65))
         windowManagementEnabled = defaults.bool(forKey: Key.windowManagementEnabled.rawValue)
         windowManagementShowInLauncher =

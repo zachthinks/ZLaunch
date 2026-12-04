@@ -2,6 +2,11 @@ import Foundation
 
 @Observable
 final class WindowSpaceSelection {
+    enum Direction {
+        case previous
+        case next
+    }
+
     struct Destination: Identifiable, Equatable {
         let id: UInt64
         let number: Int
@@ -9,6 +14,13 @@ final class WindowSpaceSelection {
 
     let destinations: [Destination]
     var selectedID: UInt64
+
+    static func neighbor(in desktopIDs: [UInt64], sourceID: UInt64, direction: Direction) -> UInt64? {
+        guard let index = desktopIDs.firstIndex(of: sourceID) else { return nil }
+        let destination = index + (direction == .next ? 1 : -1)
+        guard desktopIDs.indices.contains(destination) else { return nil }
+        return desktopIDs[destination]
+    }
 
     init?(desktopIDs: [UInt64], sourceID: UInt64) {
         guard desktopIDs.contains(sourceID) else { return nil }

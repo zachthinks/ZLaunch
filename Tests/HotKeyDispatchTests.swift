@@ -14,11 +14,116 @@ struct HotKeyDispatchTests {
 
     static func main() {
         for includesShift in [false, true] { dispatch(includesShift: includesShift) }
+        focusModeReveal()
+        revealRegistrationReplacement()
         allowance()
         crossProcess()
         externalConflicts()
         print("\(checks) dispatch checks; \(failures) failures")
         if failures > 0 { exit(1) }
+    }
+
+    static func focusModeReveal() {
+        let domain = "tinycast.focus-reveal-test.\(UUID())"
+        let defaults = UserDefaults(suiteName: domain)!
+        defer { defaults.removePersistentDomain(forName: domain) }
+        let manager = HotKeyManager(defaults: defaults)
+        let center = HotKeyCenter.current!
+        var allowed = true
+        manager.allowsAction = { $0 != .focusModeReveal || allowed }
+        var presses = 0
+        var releases = 0
+        manager.onFocusModeRevealPressed = { presses += 1 }
+        manager.onFocusModeRevealReleased = { releases += 1 }
+        manager.activate()
+        let action = HotKeyAction.focusModeReveal
+        check("reveal has no default binding", manager.binding(for: action) == nil)
+        let rejectedBindings: [HotKeyBinding] = [.globe, .doubleGlobe, .modifier(.leftControl), .doubleTap(.shift)]
+        for rejected in rejectedBindings {
+            manager.setBinding(rejected, for: action)
+            check("reveal rejects modifier-only bindings", manager.binding(for: action) == nil)
+        }
+        guard let stored = try? JSONEncoder().encode(HotKeyBinding.globe) else {
+            check("modifier-only fixture encodes", false)
+            return
+        }
+        defaults.set(String(data: stored, encoding: .utf8), forKey: action.defaultsKey)
+        manager.reloadBindings()
+        check("stored modifier-only reveal is ignored", manager.binding(for: action) == nil)
+        defaults.removeObject(forKey: action.defaultsKey)
+        let binding = HotKeyBinding.combo(KeyShortcut(carbonKeyCode: kVK_ANSI_G, carbonModifiers: cmdKey))
+        manager.setBinding(binding, for: action)
+        let entry = center.entries[action.defaultsKey]!
+        entry.onKeyDown(0)
+        entry.onKeyDown(0)
+        entry.onKeyUp?()
+        check("reveal deduplicates repeat and releases", presses == 1 && releases == 1)
+        entry.onKeyDown(0)
+        manager.isRecordingInSettings = true
+        check("recording releases reveal", releases == 2)
+        entry.onKeyDown(0)
+        check("paused reveal cannot restart", presses == 2)
+        manager.isRecordingInSettings = false
+        entry.onKeyDown(0)
+        manager.setBinding(nil, for: action)
+        check("unbinding releases reveal", releases == 3 && center.entries[action.defaultsKey] == nil)
+        manager.setBinding(binding, for: action)
+        center.entries[action.defaultsKey]!.onKeyDown(0)
+        allowed = false
+        manager.applyAllowance()
+        check("disabling releases and unregisters reveal", releases == 4 && center.entries[action.defaultsKey] == nil)
+        entry.onKeyDown(0)
+        check("disabled reveal cannot restart", presses == 4)
+        allowed = true
+        manager.applyAllowance()
+        check("enabling restores saved reveal shortcut", center.entries[action.defaultsKey] != nil)
+        center.entries[action.defaultsKey]!.onKeyDown(0)
+        defaults.removeObject(forKey: action.defaultsKey)
+        manager.reloadBindings()
+        check("cross-process unbinding releases reveal", releases == 5 && manager.binding(for: action) == nil)
+        check("reveal participates in conflicts", manager.conflictOwner(of: binding, excluding: .togglePalette) == nil)
+        manager.setBinding(binding, for: action)
+        check("reveal reports its conflict name", manager.conflictOwner(of: binding, excluding: .togglePalette)
+            == manager.displayName(of: action))
+    }
+
+    static func revealRegistrationReplacement() {
+        let domain = "tinycast.focus-replacement-test.\(UUID())"
+        let defaults = UserDefaults(suiteName: domain)!
+        defer { defaults.removePersistentDomain(forName: domain) }
+        let manager = HotKeyManager(defaults: defaults)
+        let center = HotKeyCenter.current!
+        var presses = 0
+        var releases = 0
+        manager.onFocusModeRevealPressed = { presses += 1 }
+        manager.onFocusModeRevealReleased = { releases += 1 }
+        manager.activate()
+        let control = KeyShortcut(carbonKeyCode: kVK_ANSI_G, carbonModifiers: controlKey)
+        let chord = KeyShortcut.hyperChord(includesShift: false)
+        let hyper = KeyShortcut(
+            carbonKeyCode: kVK_ANSI_G, carbonModifiers: KeyShortcut.carbonModifiers(from: chord))
+        manager.setBinding(.combo(control), for: .focusModeReveal)
+        manager.setBinding(.combo(hyper), for: .togglePalette)
+        center.entries[HotKeyAction.focusModeReveal.defaultsKey]!.onKeyDown(0)
+        manager.setSecureInputEquivalents(includesShift: false)
+        check("replacing held reveal registration releases it", presses == 1 && releases == 1)
+        check("secure route replaces the original reveal registration",
+            center.entries[HotKeyAction.focusModeReveal.defaultsKey] == nil)
+        let routed = center.entries["secureInputEquivalent." + HotKeyAction.togglePalette.defaultsKey]!
+        routed.onKeyDown(CGEventFlags.maskControl.rawValue | 1)
+        routed.onKeyUp?()
+        check("replacement still routes reveal press and release", presses == 2 && releases == 2)
+        routed.onKeyDown(CGEventFlags.maskControl.rawValue | 1)
+        manager.setSecureInputEquivalents(includesShift: nil)
+        check("removing a held replacement releases reveal", presses == 3 && releases == 3)
+        let restored = center.entries[HotKeyAction.focusModeReveal.defaultsKey]!
+        restored.onKeyDown(0)
+        manager.releaseFocusModeReveal()
+        restored.onKeyUp?()
+        check("lifecycle cancellation clears hold without duplicate release", presses == 4 && releases == 4)
+        restored.onKeyDown(0)
+        restored.onKeyUp?()
+        check("a fresh hold works after lifecycle cancellation", presses == 5 && releases == 5)
     }
 
     static func externalConflicts() {

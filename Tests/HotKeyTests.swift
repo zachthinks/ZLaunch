@@ -381,6 +381,10 @@ struct HotKeyTests {
             HotKeyAction.builtInActions.contains(.togglePalette),
             "the launcher toggle is bindable without a command row of its own")
 
+        expect(HotKeyAction.builtInActions.contains(.focusModeReveal), "reveal is a fixed action")
+        expect(!HotKeyAction.focusModeReveal.acceptsModifierOnlyBinding, "reveal requires a combination")
+        expect(HotKeyAction.dictation.acceptsModifierOnlyBinding, "dictation retains modifier-only support")
+
         // Every action reaches the launcher as well as a shortcut; `CommandID.init` is exhaustive.
         expect(
             BuiltInQuickAction.allCases.allSatisfy { CommandID($0).name == $0.title },

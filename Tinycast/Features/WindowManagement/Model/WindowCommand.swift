@@ -42,6 +42,8 @@ struct WindowCommand: Identifiable, Hashable, Sendable {
         case previousSpace = "previous-space"
         case nextSpace = "next-space"
         case moveToSpace = "move-to-space"
+        case moveToPreviousSpace = "move-to-previous-space"
+        case moveToNextSpace = "move-to-next-space"
     }
 
     /// What the mover has to do, so its dispatch stays exhaustive over the catalog.
@@ -169,6 +171,8 @@ enum WindowCommandCatalog {
         case .previousSpace: return "Switch to Previous Space"
         case .nextSpace: return "Switch to Next Space"
         case .moveToSpace: return "Move Window to Space…"
+        case .moveToPreviousSpace: return "Move Window to Previous Space"
+        case .moveToNextSpace: return "Move Window to Next Space"
         }
     }
 
@@ -212,6 +216,8 @@ enum WindowCommandCatalog {
         case .previousSpace: return "chevron.backward.2"
         case .nextSpace: return "chevron.forward.2"
         case .moveToSpace: return "rectangle.on.rectangle"
+        case .moveToPreviousSpace: return "arrow.left.square"
+        case .moveToNextSpace: return "arrow.right.square"
         }
     }
 
@@ -220,7 +226,7 @@ enum WindowCommandCatalog {
         case .restore: return .restore
         case .toggleFullscreen: return .fullscreen
         case .previousSpace, .nextSpace: return .space
-        case .moveToSpace: return .spaceMove
+        case .moveToSpace, .moveToPreviousSpace, .moveToNextSpace: return .spaceMove
         default: return .geometry
         }
     }
@@ -243,7 +249,7 @@ enum WindowCommandCatalog {
             return .moving
         case .toggleFullscreen:
             return .fullscreen
-        case .previousSpace, .nextSpace, .moveToSpace:
+        case .previousSpace, .nextSpace, .moveToSpace, .moveToPreviousSpace, .moveToNextSpace:
             return .spaces
         }
     }

@@ -6,7 +6,7 @@
 - `HotKeyBinding`: what an action is bound to: `.combo(KeyShortcut)`,
   `.doubleTap(DoubleTapModifier)`, sided `.modifier` / `.doubleModifier`, `.globe`, or `.doubleGlobe`.
 - `HotKeyCenter`: the Carbon `RegisterEventHotKey` layer, pausable.
-- Dictation alone also observes Carbon's key-release event for hold-to-talk.
+- Dictation and Focus Mode reveal also observe Carbon’s key-release event for hold actions.
 - `DoubleTapModifier` / `DoubleTapDetector`: the double-tap recognizer.
 - `ModifierKey` / `ModifierKeyDetector`: reported sides, lone presses, taps and holds.
 - `ModifierTapMonitor`: the shared modifier-only tap, including Dictation's hold/release callbacks.
@@ -449,3 +449,12 @@ changes and sets `isRecordingInSettings`, which pauses the main app's engines ex
 does. The main app clears it if Settings' process ends mid-recording. Settings sends the action and
 the binding to the main app, which updates the registration and saves the shortcut. The recorder
 checks conflicts against its local copy, which reloads when the main app publishes changes.
+
+### Focus Mode reveal
+
+The optional `focusModeReveal` action has no default binding or launcher row. Its Settings recorder
+accepts key combinations only; modifier-only gestures have no hold-release route for this action.
+Press hides the Focus Mode overlay and release restores it. Rebinding, recording, disabling Focus
+Mode and changing Secure Input routes release any active hold. The main app gates registration through
+its existing action allowance. Backups carry the binding, and the settings file exposes
+`windowManagement.focusModeRevealShortcut`.

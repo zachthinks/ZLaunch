@@ -56,7 +56,9 @@ final class HotKeySettingsFile {
                 if current != nil { hotKeys.setBinding(nil, for: item.action) }
                 continue
             }
-            guard let binding = spelling.binding(from: text) else {
+            guard let binding = spelling.binding(from: text),
+                item.action.acceptsModifierOnlyBinding || binding.shortcut != nil
+            else {
                 issues.append(
                     .invalidEntry(
                         key,

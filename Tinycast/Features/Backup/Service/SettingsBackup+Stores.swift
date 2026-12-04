@@ -57,6 +57,12 @@ extension SettingsBackup {
             windowManagementShowInLauncher: s.windowManagementShowInLauncher,
             focusModeEnabled: s.focusModeEnabled,
             focusModeStrength: s.focusModeStrength,
+            focusModeHighlightApp: s.focusModeHighlightApp,
+            focusModeDimOnly: s.focusModeDimOnly,
+            focusModeSeparateAppearance: s.focusModeSeparateAppearance,
+            focusModeDarkStrength: s.focusModeDarkStrength,
+            focusModeTint: s.focusModeTint,
+            focusModeDarkTint: s.focusModeDarkTint,
             windowGap: s.windowGap,
             windowCycle: s.windowCycle.rawValue,
             windowWrapsDisplays: s.windowWrapsDisplays,
@@ -86,6 +92,7 @@ extension SettingsBackup {
         let hk = core.hotKeys
         var hotkeys = HotkeyBackup()
         hotkeys.togglePalette = hk.binding(for: .togglePalette)
+        hotkeys.focusModeReveal = hk.binding(for: .focusModeReveal)
         hotkeys.commands = Dictionary(
             uniqueKeysWithValues: CommandID.allCases.compactMap { id in
                 id.hotKeyAction.flatMap(hk.binding(for:)).map { (id.rawValue, $0) }
@@ -394,6 +401,30 @@ extension SettingsBackup {
             settings.focusModeStrength = min(100, max(0, strength))
             count += 1
         }
+        if let value = s.focusModeHighlightApp {
+            settings.focusModeHighlightApp = value
+            count += 1
+        }
+        if let value = s.focusModeDimOnly {
+            settings.focusModeDimOnly = value
+            count += 1
+        }
+        if let value = s.focusModeSeparateAppearance {
+            settings.focusModeSeparateAppearance = value
+            count += 1
+        }
+        if let value = s.focusModeDarkStrength {
+            settings.focusModeDarkStrength = min(100, max(0, value))
+            count += 1
+        }
+        if let value = s.focusModeTint, ["neutral", "warm", "cool"].contains(value) {
+            settings.focusModeTint = value
+            count += 1
+        }
+        if let value = s.focusModeDarkTint, ["neutral", "warm", "cool"].contains(value) {
+            settings.focusModeDarkTint = value
+            count += 1
+        }
         if let gap = s.windowGap {
             settings.windowGap = gap
             count += 1
@@ -509,6 +540,9 @@ extension SettingsBackup {
             count += 1
         }
         if let b = hotkeys.togglePalette { apply(b, .togglePalette) }
+        if let b = hotkeys.focusModeReveal, b.shortcut != nil {
+            apply(b, .focusModeReveal)
+        }
         for (rawID, b) in hotkeys.commands ?? [:] {
             guard let action = CommandID(rawValue: rawID)?.hotKeyAction else { continue }
             apply(b, action)

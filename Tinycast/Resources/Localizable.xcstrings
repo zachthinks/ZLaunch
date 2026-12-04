@@ -18540,6 +18540,58 @@
         }
       }
     },
+    "A single overlay keeps the app’s windows clear; intervening windows from other apps may also remain clear.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine einzige Überlagerung lässt die Fenster der App klar; dazwischenliegende Fenster anderer Apps können ebenfalls klar bleiben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sola capa mantiene visibles las ventanas de la app; las ventanas intercaladas de otras apps también pueden quedar visibles."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une seule couche garde les fenêtres de l’app nettes ; les fenêtres intercalées d’autres apps peuvent aussi rester nettes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "単一のオーバーレイでアプリのウインドウを鮮明に保ちます。間にある他のアプリのウインドウも鮮明なままになる場合があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하나의 오버레이로 앱의 윈도우를 선명하게 유지하며, 사이에 있는 다른 앱의 윈도우도 선명하게 남을 수 있습니다."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma única camada mantém as janelas do app visíveis; janelas de outros apps entre elas também podem permanecer visíveis."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Единый слой оставляет окна приложения чёткими; окна других приложений между ними также могут остаться чёткими."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单个覆盖层会保持该 App 的窗口清晰；夹在其中的其他 App 窗口也可能保持清晰。"
+          }
+        }
+      }
+    },
     "AI": {
       "comment": "Speaker heading in exported Markdown; also the feature name",
       "localizations": {
@@ -19737,6 +19789,58 @@
         }
       }
     },
+    "Accessibility enables responsive window tracking.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedienungshilfen ermöglichen eine schnelle Fensterverfolgung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesibilidad permite seguir las ventanas con rapidez."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’accessibilité permet un suivi réactif des fenêtres."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクセシビリティを許可すると、ウインドウの変化をすばやく追跡できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손쉬운 사용 권한으로 윈도우 변화를 빠르게 추적할 수 있습니다."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Acessibilidade permite acompanhar as janelas rapidamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Универсальный доступ позволяет быстро отслеживать окна."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "辅助功能权限可启用灵敏的窗口跟踪。"
+          }
+        }
+      }
+    },
     "Accessibility lets ZLaunch paste clipboard items and insert snippets.": {
       "localizations": {
         "de": {
@@ -20307,6 +20411,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "生效按键"
+          }
+        }
+      }
+    },
+    "Active app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktive App"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App activa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App active"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクティブなアプリ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "활성 앱"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App ativo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активное приложение"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前 App"
+          }
+        }
+      }
+    },
+    "Active window": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktives Fenster"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventana activa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenêtre active"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクティブなウインドウ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "활성 윈도우"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Janela ativa"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активное окно"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前窗口"
           }
         }
       }
@@ -22230,16 +22438,16 @@
     },
     "Add another desktop in Mission Control first.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add another desktop in Mission Control first."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Füge zuerst einen weiteren Schreibtisch in Mission Control hinzu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add another desktop in Mission Control first."
           }
         },
         "es": {
@@ -30534,110 +30742,6 @@
         }
       }
     },
-    "Blur strength": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unschärfestärke"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Intensidad del desenfoque"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Intensité du flou"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ぼかしの強さ"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "흐림 강도"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Intensidade do desfoque"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Интенсивность размытия"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "模糊强度"
-          }
-        }
-      }
-    },
-    "Blurs the workspace behind the front window on its monitor, keeping the menu bar clear.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeigt den Arbeitsbereich hinter dem vordersten Fenster auf dessen Monitor unscharf an; die Menüleiste bleibt klar."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desenfoca el espacio de trabajo detrás de la ventana frontal en su monitor, manteniendo nítida la barra de menús."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Floute l’espace de travail derrière la fenêtre au premier plan sur son écran, en gardant la barre des menus nette."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最前面のウインドウがあるモニターで、その背後の作業領域をぼかします。メニューバーは鮮明なままです。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "맨 앞 윈도우가 있는 모니터에서 뒤쪽 작업 공간을 흐리게 표시하고 메뉴 막대는 선명하게 유지합니다."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desfoca a área de trabalho atrás da janela em primeiro plano no monitor, mantendo a barra de menus nítida."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Размывает рабочую область за передним окном на его мониторе, оставляя строку меню чёткой."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "模糊最前方窗口所在显示器上的背景工作区，同时保持菜单栏清晰。"
-          }
-        }
-      }
-    },
     "Bold": {
       "localizations": {
         "de": {
@@ -36396,6 +36500,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "选取包含 Raycast 脚本命令的文件夹。"
+          }
+        }
+      }
+    },
+    "Choose a key combination, not a modifier-only shortcut.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle eine Tastenkombination mit einer normalen Taste, nicht nur einer Sondertaste."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una combinación de teclas que no sea solo un modificador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez une combinaison de touches, pas seulement une touche de modification."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修飾キーのみではなく、キーの組み合わせを選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보조 키만 사용하는 단축키 대신 키 조합을 선택하세요."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha uma combinação de teclas, não apenas uma tecla modificadora."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите сочетание клавиш, а не только клавишу-модификатор."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择组合键，而非仅修饰键的快捷键。"
           }
         }
       }
@@ -43547,6 +43703,58 @@
         }
       }
     },
+    "Cool": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kühl"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frío"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Froid"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寒色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차갑게"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frio"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Холодный"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冷色"
+          }
+        }
+      }
+    },
     "Copied": {
       "comment": "Info row label: when the item was copied",
       "localizations": {
@@ -49595,6 +49803,110 @@
         }
       }
     },
+    "Dark strength": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stärke im dunklen Modus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidad en modo oscuro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensité en mode sombre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダークの強度"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다크 강도"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidade no modo escuro"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Интенсивность в тёмном режиме"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色强度"
+          }
+        }
+      }
+    },
+    "Dark tint": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbton im dunklen Modus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinte en modo oscuro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teinte en mode sombre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダークの色合い"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다크 색조"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonalidade no modo escuro"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оттенок в тёмном режиме"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色色调"
+          }
+        }
+      }
+    },
     "Data Transfer Rate": {
       "localizations": {
         "de": {
@@ -51896,16 +52208,16 @@
     },
     "Desktop %lld": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desktop %lld"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Schreibtisch %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desktop %lld"
           }
         },
         "es": {
@@ -52470,6 +52782,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "数字存储"
+          }
+        }
+      }
+    },
+    "Dim without blur": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abdunkeln ohne Unschärfe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atenuar sin desenfocar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assombrir sans flou"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ぼかさずに暗くする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "흐림 없이 어둡게 표시"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escurecer sem desfoque"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Затемнять без размытия"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅调暗，不模糊"
           }
         }
       }
@@ -55037,6 +55401,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "编辑…"
+          }
+        }
+      }
+    },
+    "Effect strength": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effektstärke"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidad del efecto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensité de l’effet"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エフェクトの強度"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "효과 강도"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidade do efeito"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Интенсивность эффекта"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "效果强度"
           }
         }
       }
@@ -67996,6 +68412,58 @@
         }
       }
     },
+    "Hold your shortcut to reveal the workspace; release it to restore Focus Mode.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte den Kurzbefehl, um den Arbeitsbereich zu zeigen; lasse ihn los, um den Fokusmodus wiederherzustellen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén pulsado el atajo para mostrar el espacio de trabajo; suéltalo para restaurar el modo de concentración."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenez le raccourci pour afficher l’espace de travail ; relâchez-le pour rétablir le mode Concentration."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショートカットを押している間ワークスペースを表示し、離すと集中モードに戻ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단축키를 누르는 동안 작업 공간을 표시하고, 놓으면 집중 모드로 돌아갑니다."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segure o atalho para revelar a área de trabalho; solte para restaurar o modo Foco."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удерживайте сочетание клавиш для показа рабочего пространства; отпустите, чтобы вернуть режим фокусировки."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住快捷键显示工作区，松开后恢复专注模式。"
+          }
+        }
+      }
+    },
     "Home": {
       "localizations": {
         "de": {
@@ -75135,6 +75603,58 @@
         }
       }
     },
+    "Keep clear": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klar lassen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener visible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder net"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鮮明に表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선명하게 유지"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter visível"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оставлять чётким"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持清晰"
+          }
+        }
+      }
+    },
     "Keep conversations": {
       "localizations": {
         "de": {
@@ -75443,6 +75963,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "保持可见，显示剩余时间"
+          }
+        }
+      }
+    },
+    "Keeps the menu bar clear and affects only the active window’s monitor.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lässt die Menüleiste klar und wirkt nur auf dem Bildschirm des aktiven Fensters."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantiene visible la barra de menús y solo afecta al monitor de la ventana activa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garde la barre des menus nette et n’affecte que l’écran de la fenêtre active."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューバーを鮮明に保ち、アクティブなウインドウのモニターにのみ適用します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메뉴 막대를 선명하게 유지하며 활성 윈도우가 있는 모니터에만 적용됩니다."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantém a barra de menus visível e afeta apenas o monitor da janela ativa."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохраняет чёткость строки меню и действует только на мониторе активного окна."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持菜单栏清晰，仅影响当前窗口所在的显示器。"
           }
         }
       }
@@ -78107,6 +78679,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "浅色外观"
+          }
+        }
+      }
+    },
+    "Light strength": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stärke im hellen Modus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidad en modo claro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensité en mode clair"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライトの強度"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "라이트 강도"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidade no modo claro"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Интенсивность в светлом режиме"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浅色强度"
+          }
+        }
+      }
+    },
+    "Light tint": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbton im hellen Modus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinte en modo claro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teinte en mode clair"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライトの色合い"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "라이트 색조"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonalidade no modo claro"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оттенок в светлом режиме"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浅色色调"
           }
         }
       }
@@ -83853,18 +84529,134 @@
         }
       }
     },
-    "Move Window to Space…": {
+    "Move Window to Next Space": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenster auf nächsten Schreibtisch bewegen"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move Window to Space…"
+            "value": "Move Window to Next Space"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover ventana al siguiente espacio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer la fenêtre vers l’espace suivant"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウを次の操作スペースに移動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우를 다음 Space로 이동"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover janela para o próximo espaço"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить окно на следующий рабочий стол"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将窗口移到下一个空间"
+          }
+        }
+      }
+    },
+    "Move Window to Previous Space": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenster auf vorherigen Schreibtisch bewegen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Window to Previous Space"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover ventana al espacio anterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer la fenêtre vers l’espace précédent"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウを前の操作スペースに移動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우를 이전 Space로 이동"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover janela para o espaço anterior"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить окно на предыдущий рабочий стол"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将窗口移到上一个空间"
+          }
+        }
+      }
+    },
+    "Move Window to Space…": {
+      "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Fenster auf Schreibtisch bewegen…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Window to Space…"
           }
         },
         "es": {
@@ -83913,16 +84705,16 @@
     },
     "Move and Follow": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Move and Follow"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Bewegen und folgen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move and Follow"
           }
         },
         "es": {
@@ -84023,16 +84815,16 @@
     },
     "Move this window and follow it on the same monitor.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Move this window and follow it on the same monitor."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Dieses Fenster verschieben und ihm auf demselben Monitor folgen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move this window and follow it on the same monitor."
           }
         },
         "es": {
@@ -84987,16 +85779,16 @@
     },
     "Moving windows between Spaces is unavailable on this macOS build.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Moving windows between Spaces is unavailable on this macOS build."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Das Bewegen von Fenstern zwischen Schreibtischen ist in dieser macOS-Version nicht verfügbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moving windows between Spaces is unavailable on this macOS build."
           }
         },
         "es": {
@@ -86238,6 +87030,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "需要确认"
+          }
+        }
+      }
+    },
+    "Neutral": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutral"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ニュートラル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중립"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutro"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нейтральный"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中性"
           }
         }
       }
@@ -96025,6 +96869,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开 AI 聊天"
+          }
+        }
+      }
+    },
+    "Open Accessibility Settings…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedienungshilfen-Einstellungen öffnen…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ajustes de Accesibilidad…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les réglages d’accessibilité…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクセシビリティ設定を開く…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손쉬운 사용 설정 열기…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ajustes de Acessibilidade…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть настройки универсального доступа…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开辅助功能设置…"
           }
         }
       }
@@ -106811,54 +107707,54 @@
         }
       }
     },
-    "Reduce Transparency disables the effect.": {
+    "Reduce Transparency disables blur; dimming remains available.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Transparenz reduzieren“ deaktiviert den Effekt."
+            "value": "Transparenz reduzieren deaktiviert die Unschärfe; Abdunkeln bleibt verfügbar."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reducir transparencia desactiva el efecto."
+            "value": "Reducir transparencia desactiva el desenfoque; la atenuación sigue disponible."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réduire la transparence désactive cet effet."
+            "value": "Réduire la transparence désactive le flou ; l’assombrissement reste disponible."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "「透明度を下げる」が有効な場合、この効果は無効になります。"
+            "value": "「透明度を下げる」はぼかしを無効にしますが、暗くする効果は使用できます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "투명도 줄이기가 켜져 있으면 효과가 비활성화됩니다."
+            "value": "투명도 감소는 흐림을 끄지만 어둡게 표시하는 효과는 계속 사용할 수 있습니다."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reduzir Transparência desativa o efeito."
+            "value": "Reduzir Transparência desativa o desfoque; o escurecimento continua disponível."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Уменьшение прозрачности» отключает эффект."
+            "value": "Уменьшение прозрачности отключает размытие; затемнение остаётся доступным."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "“降低透明度”会停用此效果。"
+            "value": "“降低透明度”会停用模糊效果；调暗效果仍然可用。"
           }
         }
       }
@@ -111624,6 +112520,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "请返回 ZLaunch。你可以关闭此标签页。"
+          }
+        }
+      }
+    },
+    "Reveal workspace": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbeitsbereich zeigen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar espacio de trabajo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher l’espace de travail"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ワークスペースを表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업 공간 표시"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revelar área de trabalho"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать рабочее пространство"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示工作区"
           }
         }
       }
@@ -117775,16 +118723,16 @@
     },
     "Select a window on a regular desktop first.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select a window on a regular desktop first."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wähle zuerst ein Fenster auf einem normalen Schreibtisch aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a window on a regular desktop first."
           }
         },
         "es": {
@@ -118556,6 +119504,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "与 ZLaunch 图标分开。"
+          }
+        }
+      }
+    },
+    "Separate light and dark settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separate Einstellungen für Hell und Dunkel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes separados para claro y oscuro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages distincts pour les modes clair et sombre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライトとダークの設定を分ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "라이트 및 다크 설정 분리"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes separados para claro e escuro"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Раздельные настройки светлого и тёмного режимов"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分别设置浅色和深色模式"
           }
         }
       }
@@ -135181,16 +136181,16 @@
     },
     "The window moved, but macOS could not switch to its Space.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The window moved, but macOS could not switch to its Space."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Das Fenster wurde bewegt, aber macOS konnte nicht zu seinem Schreibtisch wechseln."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The window moved, but macOS could not switch to its Space."
           }
         },
         "es": {
@@ -135237,60 +136237,60 @@
         }
       }
     },
-    "The window or its Spaces changed. Open the Space picker again.": {
+    "The window or its Spaces changed. Try moving the window again.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The window or its Spaces changed. Open the Space picker again."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Fenster oder seine Schreibtische haben sich geändert. Öffne die Schreibtischauswahl erneut."
+            "value": "Das Fenster oder seine Schreibtische haben sich geändert. Versuche erneut, das Fenster zu bewegen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The window or its Spaces changed. Try moving the window again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La ventana o sus espacios han cambiado. Abre de nuevo el selector de espacios."
+            "value": "La ventana o sus espacios han cambiado. Intenta mover la ventana de nuevo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La fenêtre ou ses espaces ont changé. Rouvrez le sélecteur d’espace."
+            "value": "La fenêtre ou ses espaces ont changé. Réessayez de déplacer la fenêtre."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ウインドウまたは操作スペースが変更されました。選択画面をもう一度開いてください。"
+            "value": "ウインドウまたは操作スペースが変更されました。もう一度ウインドウを移動してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "윈도우 또는 Space가 변경되었습니다. Space 선택기를 다시 여세요."
+            "value": "윈도우 또는 Space가 변경되었습니다. 윈도우를 다시 이동해 보세요."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A janela ou seus espaços mudaram. Abra o seletor de espaços novamente."
+            "value": "A janela ou seus espaços mudaram. Tente mover a janela novamente."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Окно или его рабочие столы изменились. Откройте выбор рабочего стола снова."
+            "value": "Окно или его рабочие столы изменились. Попробуйте переместить окно ещё раз."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "窗口或其空间已更改。请重新打开空间选择器。"
+            "value": "窗口或其空间已更改。请再次尝试移动窗口。"
           }
         }
       }
@@ -138830,6 +139830,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "时间跨度"
+          }
+        }
+      }
+    },
+    "Tint": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbton"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teinte"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "色合い"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "색조"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonalidade"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оттенок"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "色调"
           }
         }
       }
@@ -146976,6 +148028,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在等待登录…"
+          }
+        }
+      }
+    },
+    "Warm": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cálido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暖色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "따뜻하게"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тёплый"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暖色"
           }
         }
       }
@@ -157444,6 +158548,122 @@
           "stringUnit": {
             "state": "translated",
             "value": "⌘↵ 存储。"
+          }
+        }
+      }
+    },
+    "This window could not be moved with an animated Space switch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This window could not be moved with an animated Space switch."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Fenster konnte nicht mit einem animierten Schreibtischwechsel bewegt werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo mover esta ventana con un cambio de espacio animado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette fenêtre n’a pas pu être déplacée avec une transition animée entre espaces."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このウインドウはアニメーション付きの操作スペース切り替えでは移動できませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 윈도우를 애니메이션 Space 전환으로 이동할 수 없습니다."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível mover esta janela com uma transição animada entre espaços."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось переместить это окно с анимированным переключением рабочего стола."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法通过带动画的空间切换移动此窗口。"
+          }
+        }
+      }
+    },
+    "macOS did not complete the animated Space move. Check Mission Control keyboard shortcuts.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS did not complete the animated Space move. Check Mission Control keyboard shortcuts."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS hat den animierten Schreibtischwechsel nicht abgeschlossen. Prüfe die Tastaturkurzbefehle für Mission Control."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS no completó el movimiento animado entre espacios. Revisa los atajos de teclado de Mission Control."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS n’a pas terminé le déplacement animé entre espaces. Vérifiez les raccourcis clavier de Mission Control."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOSがアニメーション付きの操作スペース移動を完了しませんでした。Mission Controlのキーボードショートカットを確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS가 애니메이션 Space 이동을 완료하지 못했습니다. Mission Control 키보드 단축키를 확인하세요."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS não concluiu o movimento animado entre espaços. Confira os atalhos de teclado do Mission Control."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS не завершила анимированное перемещение между рабочими столами. Проверьте сочетания клавиш Mission Control."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS未完成带动画的空间移动。请检查调度中心的键盘快捷键。"
           }
         }
       }

@@ -2,7 +2,7 @@
 
 Rectangle-style window actions (halves, quarters, fourths, thirds, sizing, nudging, edge moves,
 display moves, native fullscreen and Space switching), searchable in the palette and bindable to
-global shortcuts. 39 commands, plus any number of user-defined [custom sizes](#custom-sizes), no new
+global shortcuts. 42 commands, plus any number of user-defined [custom sizes](#custom-sizes), no new
 dependencies and no new permission: they reuse the Accessibility grant clipboard paste already needs.
 
 Ships **off**. Settings › Window Management is the switch, and while it is off there are no launcher
@@ -65,7 +65,7 @@ overlay rather than in Foundation.
 
 Adding a command is four edits in `WindowCommand.swift` (a case in `ID`, plus `name`, `symbol` and
 `group` arms), an arm in `WindowPlacementEngine.placement` or `tileFractions`, and bumping
-`commands.count == 39` and its group count in the harness. A command opening a new family also needs
+`commands.count == 42` and its group count in the harness. A command opening a new family also needs
 a `Group` case and its `title` arm; `ID.allCases` stays in group order.
 
 ## Coordinate space

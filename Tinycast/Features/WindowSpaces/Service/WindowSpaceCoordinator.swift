@@ -9,6 +9,7 @@ final class WindowSpaceCoordinator {
     private let dismiss: () -> Void
     private let report: (String) -> Void
     private var operation: Task<Void, Never>?
+    private let dragRunner = WindowSpaceDragRunner()
 
     init(
         settings: AppSettings, palette: PaletteCoordinator, switcher: SpaceSwitcher,
@@ -23,7 +24,16 @@ final class WindowSpaceCoordinator {
         self.report = report
     }
 
-    func show() {
+    func run(_ command: WindowCommand.ID) {
+        switch command {
+        case .moveToSpace: show()
+        case .moveToPreviousSpace: show(direction: .previous)
+        case .moveToNextSpace: show(direction: .next)
+        default: return
+        }
+    }
+
+    private func show(direction: WindowSpaceSelection.Direction? = nil) {
         guard operation == nil, settings.windowManagementEnabled, Permissions.ensureAccessibility()
         else { return }
         let target = palette.isVisible
@@ -33,14 +43,16 @@ final class WindowSpaceCoordinator {
             report(String(localized: "Select a window on a regular desktop first."))
             return
         }
-        guard WindowSpaceAccess.isAvailable else {
+        guard direction != nil || WindowSpaceAccess.isAvailable else {
             report(String(localized: "Moving windows between Spaces is unavailable on this macOS build."))
             return
         }
-        guard let display = display(for: captured),
-            let selection = WindowSpaceSelection(
-                desktopIDs: display.desktops.map(\.id), sourceID: captured.sourceID)
-        else {
+        let desktopIDs = display(for: captured)?.desktops.map(\.id) ?? []
+        let directDestination = direction.flatMap {
+            WindowSpaceSelection.neighbor(in: desktopIDs, sourceID: captured.sourceID, direction: $0)
+        }
+        if direction != nil, directDestination == nil { return }
+        guard let selection = WindowSpaceSelection(desktopIDs: desktopIDs, sourceID: captured.sourceID) else {
             report(String(localized: "Add another desktop in Mission Control first."))
             return
         }
@@ -49,13 +61,25 @@ final class WindowSpaceCoordinator {
             guard let self else { return }
             defer { operation = nil }
             guard !Task.isCancelled, settings.windowManagementEnabled else { return }
-            guard let destination = await pick(selection), !Task.isCancelled,
+            let destination: UInt64?
+            if let directDestination {
+                destination = directDestination
+            } else {
+                destination = await pick(selection)
+            }
+            guard let destination, !Task.isCancelled,
                 settings.windowManagementEnabled else { return }
             do {
                 try validate(captured, selection: selection, destination: destination, beforeMove: true)
-                try await WindowSpaceAccess.move(windowID: captured.windowID, to: destination)
-                try validate(captured, selection: selection, destination: destination, beforeMove: false)
-                try await follow(captured, destination: destination)
+                if directDestination != nil {
+                    try await dragRunner.move(captured, to: destination) { settings.windowManagementEnabled }
+                    try await WindowSpaceAccess.verify(windowID: captured.windowID, on: destination)
+                    captured.restorePosition()
+                } else {
+                    try await WindowSpaceAccess.move(windowID: captured.windowID, to: destination)
+                    try validate(captured, selection: selection, destination: destination, beforeMove: false)
+                    try await follow(captured, destination: destination)
+                }
                 try validate(captured, selection: selection, destination: destination, beforeMove: false)
                 captured.focus()
                 try await WindowSpaceAccess.verify(windowID: captured.windowID, on: destination)
@@ -72,6 +96,7 @@ final class WindowSpaceCoordinator {
 
     func stop() {
         operation?.cancel()
+        dragRunner.stop()
         dismiss()
     }
 
@@ -123,7 +148,7 @@ final class WindowSpaceCoordinator {
         var errorDescription: String? {
             switch self {
             case .changed:
-                String(localized: "The window or its Spaces changed. Open the Space picker again.")
+                String(localized: "The window or its Spaces changed. Try moving the window again.")
             case .follow:
                 String(localized: "The window moved, but macOS could not switch to its Space.")
             }

@@ -23,7 +23,9 @@ enum SyncSettingScope {
             .dictationMicrophone, .fileSearchEnabled, .fileSearchScopes, .notesEnabled,
             .notesFolder, .snippetsFolder, .navigationEnabled, .windowManagementEnabled,
             .clipboardEnabled, .paletteStyle, .fileSearchFilter,
-            .secureItemsIdleSeconds, .secureItemsClipboardSeconds, .focusModeEnabled, .focusModeStrength:
+            .secureItemsIdleSeconds, .secureItemsClipboardSeconds, .focusModeEnabled, .focusModeStrength,
+            .focusModeRevealShortcut, .focusModeHighlightApp, .focusModeDimOnly, .focusModeSeparateAppearance,
+            .focusModeDarkStrength, .focusModeTint, .focusModeDarkTint:
             nil
         case .showInMenuBar: .showInMenuBar
         case .appearance, .animationsEnabled, .iconStyle: .appearance

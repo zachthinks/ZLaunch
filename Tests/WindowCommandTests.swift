@@ -147,7 +147,7 @@ struct WindowCommandTests {
 
     static func testCatalog() {
         let commands = WindowCommandCatalog.all
-        expect(commands.count == 40, "catalog includes the move-and-follow Space picker")
+        expect(commands.count == 42, "catalog includes the Space picker and direct move commands")
         expect(commands.contains { $0.id.rawValue == "move-to-space" && $0.group == .spaces },
                "move-to-space is available to launcher and hotkey settings")
         expect(commands.map(\.id) == WindowCommand.ID.allCases, "catalog covers every ID once")
@@ -195,7 +195,11 @@ struct WindowCommandTests {
             Set(commands.filter { $0.kind == .space }.map(\.id)) == [.previousSpace, .nextSpace],
             "only the two Space switches are space commands")
         expect(
-            commands.filter { $0.kind == .space }.allSatisfy {
+            Set(commands.filter { $0.kind == .spaceMove }.map(\.id))
+                == [.moveToSpace, .moveToPreviousSpace, .moveToNextSpace],
+            "picker and direct moves share the move-and-follow dispatch")
+        expect(
+            commands.filter { $0.kind == .space || $0.kind == .spaceMove }.allSatisfy {
                 WindowPlacementEngine.placement(
                     for: WindowPlacementEngine.Input(
                         command: $0.id, windowFrame: mainScreen.frame, screens: [mainScreen],
@@ -216,7 +220,7 @@ struct WindowCommandTests {
         expect(grouped.first { $0.group == .thirds }?.commands.count == 5, "five thirds")
         expect(grouped.first { $0.group == .sizing }?.commands.count == 11, "eleven sizing commands")
         expect(grouped.first { $0.group == .moving }?.commands.count == 10, "ten moving commands")
-        expect(grouped.first { $0.group == .spaces }?.commands.count == 3, "Space switches and move picker")
+        expect(grouped.first { $0.group == .spaces }?.commands.count == 5, "Space switches, picker and direct moves")
 
         expect(
             WindowPlacementEngine.isTileCommand(.leftHalf)

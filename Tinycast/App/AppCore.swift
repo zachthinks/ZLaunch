@@ -140,7 +140,7 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var windowCommandCoordinator = WindowCommandCoordinator(
         settings: settings, paletteCoordinator: paletteCoordinator, windowMover: windowMover,
         spaceSwitcher: spaceSwitcher, customSizes: customWindowSizes,
-        moveToSpace: { [weak self] in self?.windowSpaceCoordinator.show() })
+        moveToSpace: { [weak self] in self?.windowSpaceCoordinator.run($0) })
     @ObservationIgnored private(set) lazy var windowSpaceCoordinator = WindowSpaceCoordinator(
         settings: settings, palette: paletteCoordinator, switcher: spaceSwitcher,
         pick: { [weak self] selection in await self?.dialogs.pickWindowSpace(selection) },
@@ -415,6 +415,9 @@ final class AppCore {
             hotKeys.onDictationPressed = { [weak self] in self?.dictationCoordinator.pressed() }
             hotKeys.onDictationReleased = { [weak self] in self?.dictationCoordinator.released() }
             hotKeys.onDictationCancelled = { [weak self] in self?.dictationCoordinator.cancel() }
+            hotKeys.onFocusModeRevealPressed = { [weak self] in self?.focusModeController.setRevealed(true) }
+            hotKeys.onFocusModeRevealReleased = { [weak self] in self?.focusModeController.setRevealed(false) }
+            focusModeController.onSuspend = { [weak self] in self?.hotKeys.releaseFocusModeReveal() }
             hotKeys.onRunCommand = { [weak self] id in self?.launcherCoordinator.runCommand(id) }
             hotKeys.onRunCustomCommand = { [weak self] id in
                 self?.customCommandCoordinator.runCustomCommand(id: id)
@@ -483,7 +486,7 @@ final class AppCore {
             // Unconditional: a disabled feature has to take its command rows down with it.
             snippetCoordinator.applySnippetsLauncherPresence()
 
-            focusModeController.update(enabled: settings.focusModeEnabled, strength: settings.focusModeStrength)
+            focusModeController.update(options: settings.focusModeOptions)
             observeFeatureSwitches()
 
             if !OnboardingState.hasOnboarded {
@@ -624,6 +627,7 @@ final class AppCore {
         // A disabled feature drops its commands from the launcher; their shortcuts go too.
         switch action {
         case .dictation: return settings.dictationEnabled
+        case .focusModeReveal: return settings.focusModeEnabled
         case .command(let id): return appIndex.isCommandEnabled(id)
         case .windowCommand, .customWindowSize, .windowLayout, .windowRoom:
             return settings.windowManagementEnabled
@@ -667,7 +671,7 @@ final class AppCore {
             return snippetsStore.record(id: id)?.snippet.name
         case .extensionCommand(let entryID):
             return appIndex.apps.first { $0.kind == .extensionCommand && $0.id == entryID }?.name
-        case .togglePalette, .dictation, .command, .systemAction, .windowCommand:
+        case .togglePalette, .dictation, .focusModeReveal, .command, .systemAction, .windowCommand:
             return nil
         }
     }
@@ -825,10 +829,11 @@ final class AppCore {
             { _ = $0.automaticallyCheckForUpdates },
             reproject: { $0.updateCoordinator.applyAutomaticChecking() })
         track(
-            { _ = $0.focusModeEnabled; _ = $0.focusModeStrength },
+            { _ = $0.focusModeOptions },
             reproject: {
                 $0.focusModeController.update(
-                    enabled: $0.settings.focusModeEnabled, strength: $0.settings.focusModeStrength)
+                    options: $0.settings.focusModeOptions)
+                $0.hotKeys.applyAllowance()
             })
         track({ _ = $0.iCloudSyncEnabled }, reproject: { $0.cloudSyncCoordinator.applyEnabled() })
         track(

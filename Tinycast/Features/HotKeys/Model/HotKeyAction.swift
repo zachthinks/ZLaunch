@@ -4,6 +4,7 @@ enum HotKeyAction: Codable, Hashable, Sendable {
     /// Fixed actions with no command row of their own.
     case togglePalette
     case dictation
+    case focusModeReveal
     /// Parameterised over the catalog, so a new built-in command is bindable with no case here.
     case command(CommandID)
     case app(bundleID: String)
@@ -26,6 +27,7 @@ enum HotKeyAction: Codable, Hashable, Sendable {
         switch self {
         case .togglePalette: "hotkey.togglePalette"
         case .dictation: "hotkey.dictation"
+        case .focusModeReveal: "hotkey.focusModeReveal"
         case .command(let id): "hotkey." + id.rawValue
         case .app(let bundleID): "hotkey.app." + bundleID
         case .settingsPane(let bundleID): "hotkey.pane." + bundleID
@@ -44,6 +46,8 @@ enum HotKeyAction: Codable, Hashable, Sendable {
         }
     }
 
+    var acceptsModifierOnlyBinding: Bool { self != .focusModeReveal }
+
     static let builtInActions: [HotKeyAction] =
-        [.togglePalette, .dictation] + CommandID.allCases.compactMap(\.hotKeyAction)
+        [.togglePalette, .dictation, .focusModeReveal] + CommandID.allCases.compactMap(\.hotKeyAction)
 }

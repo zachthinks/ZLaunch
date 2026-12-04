@@ -309,7 +309,8 @@ struct BackupArchiveTests {
         var backup = SettingsBackup()
         backup.settings = SettingsBackup.SettingsData()
         backup.hotkeys = SettingsBackup.HotkeyBackup(
-            togglePalette: .globe, commands: [:], apps: [:], panes: [:],
+            togglePalette: .globe,
+            focusModeReveal: .combo(KeyShortcut(carbonKeyCode: 5, carbonModifiers: 256)), commands: [:], apps: [:], panes: [:],
             customCommands: [UUID().uuidString: .doubleGlobe], systemActions: [:], windowCommands: [:],
             quicklinks: [:], windowLayouts: [:], windowRooms: [:], customWindowSizes: [:])
         backup.customCommands = [CustomCommand(name: "Crafted", command: "echo crafted")]

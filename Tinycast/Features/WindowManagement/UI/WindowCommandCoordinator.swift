@@ -7,13 +7,13 @@ final class WindowCommandCoordinator {
     private let paletteCoordinator: PaletteCoordinator
     private let windowMover: WindowMover
     private let spaceSwitcher: SpaceSwitcher
-    private let moveToSpace: () -> Void
+    private let moveToSpace: (WindowCommand.ID) -> Void
     private let customSizes: CustomWindowSizeStore
 
     init(
         settings: AppSettings, paletteCoordinator: PaletteCoordinator, windowMover: WindowMover,
         spaceSwitcher: SpaceSwitcher, customSizes: CustomWindowSizeStore,
-        moveToSpace: @escaping () -> Void
+        moveToSpace: @escaping (WindowCommand.ID) -> Void
     ) {
         self.moveToSpace = moveToSpace
         self.settings = settings
@@ -25,8 +25,8 @@ final class WindowCommandCoordinator {
 
     func runWindowCommand(id: WindowCommand.ID) {
         guard settings.windowManagementEnabled else { return }
-        if id == .moveToSpace {
-            moveToSpace()
+        if WindowCommandCatalog.command(id: id)?.kind == .spaceMove {
+            moveToSpace(id)
             return
         }
         if let direction = SpaceDirection(id) {

@@ -8,6 +8,9 @@ final class HotKeyManager {
     var onDictationPressed: (() -> Void)?
     var onDictationReleased: (() -> Void)?
     var onDictationCancelled: (() -> Void)?
+    var onFocusModeRevealPressed: (() -> Void)?
+    var onFocusModeRevealReleased: (() -> Void)?
+    private var focusModeRevealPressed = false
     var dictationEnabled = false {
         didSet {
             guard dictationEnabled != oldValue else { return }
@@ -221,6 +224,7 @@ final class HotKeyManager {
         for action in changed {
             let binding = storedBinding(for: action)
             if action == .dictation { onDictationCancelled?() }
+            if action == .focusModeReveal { releaseFocusModeReveal() }
             if recordingAction == action { recordingAction = nil }
             touchesModifierTaps =
                 touchesModifierTaps || bindings[action]?.usesModifierTapMonitor == true
@@ -239,10 +243,14 @@ final class HotKeyManager {
             let json = defaults.string(forKey: action.defaultsKey),
             let data = json.data(using: .utf8)
         else { return nil }
-        return try? decoder.decode(HotKeyBinding.self, from: data)
+        guard let binding = try? decoder.decode(HotKeyBinding.self, from: data),
+            action.acceptsModifierOnlyBinding || binding.shortcut != nil else { return nil }
+        return binding
     }
 
     func setBinding(_ binding: HotKeyBinding?, for action: HotKeyAction) {
+        if let binding, !action.acceptsModifierOnlyBinding, binding.shortcut == nil { return }
+        if action == .focusModeReveal { releaseFocusModeReveal() }
         if let onBindingEdit {
             onBindingEdit(action, binding)
             return
@@ -288,7 +296,7 @@ final class HotKeyManager {
             index(id, bound: binding != nil, key: boundSnippetKey)
         case .extensionCommand(let entryID):
             index(entryID, bound: binding != nil, key: boundExtensionCommandKey)
-        case .togglePalette, .dictation, .command, .systemAction, .windowCommand:
+        case .togglePalette, .dictation, .focusModeReveal, .command, .systemAction, .windowCommand:
             break
         }
         candidateActionsCache = nil
@@ -326,6 +334,7 @@ final class HotKeyManager {
             if allowed {
                 register(action)
             } else {
+                if action == .focusModeReveal { releaseFocusModeReveal() }
                 center.unregister(id: action.defaultsKey)
                 suppressedActions.insert(action)
             }
@@ -347,6 +356,7 @@ final class HotKeyManager {
             else { continue }
             let original = originalActions[equivalent]
             if let original {
+                if original == .focusModeReveal { releaseFocusModeReveal() }
                 center.unregister(id: original.defaultsKey)
                 secureInputReplacedActions.append(original)
             }
@@ -365,8 +375,8 @@ final class HotKeyManager {
                 },
                 onKeyUp: { [weak self] in
                     isPressed = false
-                    if self?.secureInputPressedActions.removeValue(forKey: id) == .dictation {
-                        self?.onDictationReleased?()
+                    if let selected = self?.secureInputPressedActions.removeValue(forKey: id) {
+                        self?.release(selected)
                     }
                 })
             secureInputEquivalentIDs.append(id)
@@ -375,6 +385,7 @@ final class HotKeyManager {
 
     private func clearSecureInputEquivalents() {
         if secureInputPressedActions.values.contains(.dictation) { onDictationCancelled?() }
+        if secureInputPressedActions.values.contains(.focusModeReveal) { releaseFocusModeReveal() }
         secureInputPressedActions.removeAll(keepingCapacity: true)
         secureInputEquivalentIDs.forEach { center.unregister(id: $0) }
         secureInputEquivalentIDs.removeAll(keepingCapacity: true)
@@ -442,6 +453,8 @@ final class HotKeyManager {
             return String(localized: "App Launcher")
         case .dictation:
             return String(localized: "Dictation")
+        case .focusModeReveal:
+            return String(localized: "Reveal workspace")
         case .command(let id):
             return id.name
         case .app(let bundleID), .settingsPane(let bundleID):
@@ -482,7 +495,8 @@ final class HotKeyManager {
         center.register(
             id: action.defaultsKey, shortcut: shortcut,
             onKeyDown: { [weak self] _ in self?.perform(action) },
-            onKeyUp: action == .dictation ? { [weak self] in self?.onDictationReleased?() } : nil)
+            onKeyUp: action == .dictation || action == .focusModeReveal
+                ? { [weak self] in self?.release(action) } : nil)
     }
 
     /// Rebuilt wholesale, so the map can't drift from what is on disk.
@@ -512,6 +526,10 @@ final class HotKeyManager {
         switch action {
         case .togglePalette: onTogglePalette?()
         case .dictation: onDictationPressed?()
+        case .focusModeReveal:
+            guard !isRecording, !focusModeRevealPressed else { return }
+            focusModeRevealPressed = true
+            onFocusModeRevealPressed?()
         case .command(let id): onRunCommand?(id)
         case .app(let bundleID): AppLauncher.toggle(bundleID: bundleID)
         case .settingsPane(let bundleID): AppLauncher.openSettingsPane(bundleID: bundleID)
@@ -529,9 +547,21 @@ final class HotKeyManager {
         }
     }
 
+    private func release(_ action: HotKeyAction) {
+        if action == .dictation { onDictationReleased?() }
+        if action == .focusModeReveal { releaseFocusModeReveal() }
+    }
+
+    func releaseFocusModeReveal() {
+        guard focusModeRevealPressed else { return }
+        focusModeRevealPressed = false
+        onFocusModeRevealReleased?()
+    }
+
     private func applyPause() {
         let paused = isRecording
         guard paused != center.isPaused else { return }
+        if paused { releaseFocusModeReveal() }
         if paused, dictationEnabled, dictationHoldToTalk { onDictationCancelled?() }
         if paused { secureInputPressedActions.removeAll(keepingCapacity: true) }
         center.isPaused = paused

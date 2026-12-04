@@ -137,7 +137,19 @@ enum SettingsFileSchema {
         case .windowManagementEnabled: return bind(settings, \.windowManagementEnabled)
         case .windowManagementShowInLauncher:
             return bind(settings, \.windowManagementShowInLauncher)
+        case .focusModeRevealShortcut:
+            return shortcuts.binding(
+                for: key, action: .focusModeReveal, name: String(localized: "Reveal workspace"))
         case .focusModeEnabled: return bind(settings, \.focusModeEnabled)
+        case .focusModeHighlightApp: return bind(settings, \.focusModeHighlightApp)
+        case .focusModeDimOnly: return bind(settings, \.focusModeDimOnly)
+        case .focusModeSeparateAppearance: return bind(settings, \.focusModeSeparateAppearance)
+        case .focusModeDarkStrength:
+            return bind(settings, \.focusModeDarkStrength) { (0...100).contains($0) ? $0 : nil }
+        case .focusModeTint:
+            return bind(settings, \.focusModeTint) { ["neutral", "warm", "cool"].contains($0) ? $0 : nil }
+        case .focusModeDarkTint:
+            return bind(settings, \.focusModeDarkTint) { ["neutral", "warm", "cool"].contains($0) ? $0 : nil }
         case .focusModeStrength:
             return bind(settings, \.focusModeStrength) { (0...100).contains($0) ? $0 : nil }
         case .windowGap:

@@ -74,6 +74,12 @@ struct SettingsBackup: Codable {
         var windowManagementShowInLauncher: Bool?
         var focusModeEnabled: Bool?
         var focusModeStrength: Int?
+        var focusModeHighlightApp: Bool?
+        var focusModeDimOnly: Bool?
+        var focusModeSeparateAppearance: Bool?
+        var focusModeDarkStrength: Int?
+        var focusModeTint: String?
+        var focusModeDarkTint: String?
         var windowGap: Int?
         var windowCycle: String?
         var windowWrapsDisplays: Bool?
@@ -110,6 +116,7 @@ struct SettingsBackup: Codable {
     struct HotkeyBackup: Codable {
         /// Named apart from `commands`: the launcher toggle is the one action with no command row.
         var togglePalette: HotKeyBinding?
+        var focusModeReveal: HotKeyBinding?
         var commands: [String: HotKeyBinding]?
         var apps: [String: HotKeyBinding]?
         var panes: [String: HotKeyBinding]?

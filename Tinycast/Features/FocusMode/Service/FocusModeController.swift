@@ -2,51 +2,97 @@ import AppKit
 
 @MainActor
 final class FocusModeController {
+    var onSuspend: (() -> Void)?
     private var panel: NSPanel?
     private var timer: Timer?
     private var observations: [NotificationToken] = []
+    private var appearanceObservation: NSKeyValueObservation?
     private var lastPlan: FocusModePolicy.Plan?
-    private var strength = 65
+    private var options = FocusModePolicy.Options()
+    private let tracker = FocusModeTracker()
+    private var isRevealed = false
+    private var isRunning = false
+    private var suspensionReasons: Set<Notification.Name> = []
 
-    func update(enabled: Bool, strength: Int) {
-        self.strength = FocusModePolicy.strength(strength)
-        guard enabled, self.strength > 0 else {
+    func setRevealed(_ revealed: Bool) {
+        guard isRunning, suspensionReasons.isEmpty else { return }
+        isRevealed = revealed
+        refresh()
+    }
+
+    func update(options: FocusModePolicy.Options) {
+        self.options = options
+        guard options.enabled else {
             stop()
             return
         }
         guard timer == nil else {
-            panel?.alphaValue = CGFloat(self.strength) / 100
             refresh()
             return
         }
+        isRunning = true
         let workspace = NSWorkspace.shared.notificationCenter
-        for name in [NSWorkspace.didActivateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification] {
+        for name in [NSWorkspace.didActivateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification,
+                     NSWorkspace.didHideApplicationNotification, NSWorkspace.didUnhideApplicationNotification,
+                     NSWorkspace.didTerminateApplicationNotification,
+                     NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+                     NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification,
+                     NSWorkspace.sessionDidResignActiveNotification,
+                     NSWorkspace.sessionDidBecomeActiveNotification] {
             let token = workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
-                    self?.hide()
-                    self?.refresh()
+                    self?.workspaceChanged(name)
                 }
             }
             observations.append(NotificationToken(token, center: workspace))
         }
-        timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refresh() }
+        appearanceObservation = NSApp.observe(\.effectiveAppearance) { [weak self] _, _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.options.enabled else { return }
+                self.refresh()
+            }
         }
-        timer?.tolerance = 0.05
+        tracker.onChange = { [weak self] in self?.refresh() }
+        configureTimer(interval: 0.2)
         refresh()
     }
 
+    private func configureTimer(interval: TimeInterval) {
+        guard timer?.timeInterval != interval else { return }
+        timer?.invalidate()
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh() }
+        }
+        timer.tolerance = 0.05
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
     func stop() {
+        isRunning = false
+        onSuspend?()
         timer?.invalidate()
         timer = nil
+        tracker.stop()
+        isRevealed = false
+        suspensionReasons.removeAll()
+        tracker.onChange = nil
         observations.removeAll()
+        appearanceObservation = nil
         hide()
         panel = nil
     }
 
     private func refresh() {
-        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency,
-            let application = NSWorkspace.shared.frontmostApplication,
+        guard isRunning, suspensionReasons.isEmpty else { return }
+        let application = NSWorkspace.shared.frontmostApplication
+        tracker.update(pid: application?.processIdentifier)
+        configureTimer(interval: tracker.receivesFocusChanges ? 0.4 : 0.2)
+        let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let appearance = options.appearance(isDark: isDark)
+        guard appearance.strength > 0, !isRevealed,
+            options.dimOnly || !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency,
+            let application,
             let records = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
                                                      kCGNullWindowID) as? [[String: Any]]
         else {
@@ -73,14 +119,22 @@ final class FocusModeController {
             FocusModePolicy.Screen(frame: flip($0.frame), visibleFrame: flip($0.visibleFrame))
         }
         guard let plan = FocusModePolicy.plan(windows: windows, activePID: application.processIdentifier,
-                                              screens: choices) else {
+                                              screens: choices, highlightApp: options.highlightApp) else {
             hide()
             return
         }
-        guard plan != lastPlan || self.panel?.isVisible != true else { return }
+        let windowIDs = records.filter { ($0[kCGWindowLayer as String] as? Int) == 0 }
+            .compactMap { $0[kCGWindowNumber as String] as? UInt32 }
+        let overlayID = self.panel.map { UInt32($0.windowNumber) }
+        panel?.alphaValue = CGFloat(appearance.strength) / 100
+        (panel?.contentView as? FocusModeBackdropView)?.update(dimOnly: options.dimOnly, tint: appearance.tint)
+        guard plan != lastPlan || self.panel?.isOnActiveSpace != true
+            || !FocusModePolicy.isDirectlyBelowTarget(overlayID: overlayID, targetID: plan.windowID,
+                                               windowIDs: windowIDs) else { return }
         let panel = self.panel ?? makePanel()
         self.panel = panel
-        panel.alphaValue = CGFloat(strength) / 100
+        panel.alphaValue = CGFloat(appearance.strength) / 100
+        (panel.contentView as? FocusModeBackdropView)?.update(dimOnly: options.dimOnly, tint: appearance.tint)
         panel.setFrame(flip(plan.frame), display: true)
         panel.order(.below, relativeTo: Int(plan.windowID))
         lastPlan = plan
@@ -89,6 +143,21 @@ final class FocusModeController {
     private func hide() {
         panel?.orderOut(nil)
         lastPlan = nil
+    }
+
+    private func workspaceChanged(_ name: Notification.Name) {
+        guard isRunning else { return }
+        if name == NSWorkspace.willSleepNotification || name == NSWorkspace.sessionDidResignActiveNotification {
+            suspensionReasons.insert(name)
+            isRevealed = false
+            onSuspend?()
+        } else if name == NSWorkspace.didWakeNotification {
+            suspensionReasons.remove(NSWorkspace.willSleepNotification)
+        } else if name == NSWorkspace.sessionDidBecomeActiveNotification {
+            suspensionReasons.remove(NSWorkspace.sessionDidResignActiveNotification)
+        }
+        hide()
+        refresh()
     }
 
     private func makePanel() -> NSPanel {
@@ -101,14 +170,9 @@ final class FocusModeController {
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.level = .normal
-        panel.collectionBehavior = [.canJoinAllSpaces, .transient, .ignoresCycle]
+        panel.collectionBehavior = [.moveToActiveSpace, .transient, .ignoresCycle]
         panel.animationBehavior = .none
-        let effect = NSVisualEffectView()
-        effect.material = .underWindowBackground
-        effect.blendingMode = .behindWindow
-        effect.state = .active
-        effect.autoresizingMask = [.width, .height]
-        panel.contentView = effect
+        panel.contentView = FocusModeBackdropView(frame: .zero)
         return panel
     }
 }
