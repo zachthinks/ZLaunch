@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 
 const policy = {
-  "custom-checks.yml": { reuse: "ubuntu-latest", verify: "macos-26" },
-  "custom-release.yml": { preflight: "ubuntu-latest", release: "macos-26" },
+  "custom-checks.yml": { reuse: "ubuntu-latest", verify: "${{ github.repository == 'zachthinks/ZLaunch' && github.event_name == 'push' && github.ref == 'refs/heads/custom/main' && vars.ZLAUNCH_VM_RUNNER_ENABLED == 'true' && 'zlaunch-macbook' || 'macos-26' }}" },
+  "custom-release.yml": { preflight: "ubuntu-latest", release: "${{ vars.ZLAUNCH_VM_RUNNER_ENABLED == 'true' && 'zlaunch-macbook' || 'macos-26' }}" },
   "custom-signing-validation.yml": { preflight: "macos-26", validate: "macos-26" },
   "custom-sync.yml": { sync: "ubuntu-latest", checks: null, promote: "ubuntu-latest" },
 };

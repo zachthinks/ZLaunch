@@ -16,7 +16,11 @@ function rejects(name, from, to) {
     index = source.indexOf(from, index + from.length);
   }
 }
-rejects("custom-checks.yml", "runs-on: macos-26", "runs-on: macos-26-xlarge");
+rejects("custom-checks.yml", "github.event_name == 'push'", "github.event_name != 'push'");
+rejects("custom-checks.yml", "github.ref == 'refs/heads/custom/main'", "true");
+rejects("custom-checks.yml", "vars.ZLAUNCH_VM_RUNNER_ENABLED == 'true'", "true");
+rejects("custom-release.yml", "vars.ZLAUNCH_VM_RUNNER_ENABLED == 'true'", "true");
+rejects("custom-checks.yml", "'zlaunch-macbook'", "'unreviewed-runner'");
 rejects("custom-sync.yml", "runs-on: ubuntu-latest", "runs-on: paid-linux");
 for (const name of names) {
   rejects(name, "if: github.event.repository.private == false", "if: true");

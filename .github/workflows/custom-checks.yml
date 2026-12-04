@@ -42,7 +42,7 @@ jobs:
   verify:
     needs: reuse
     if: github.event.repository.private == false && !cancelled() && (needs.reuse.result == 'skipped' || (needs.reuse.result == 'success' && needs.reuse.outputs.reused != 'true'))
-    runs-on: macos-26
+    runs-on: ${{ github.repository == 'zachthinks/ZLaunch' && github.event_name == 'push' && github.ref == 'refs/heads/custom/main' && vars.ZLAUNCH_VM_RUNNER_ENABLED == 'true' && 'zlaunch-macbook' || 'macos-26' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -54,7 +54,15 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_CHECK_COMMIT"
       - name: Select Xcode 26
         run: |
-          XCODE_PATH="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n1)"
+          if [ "${{ runner.environment }}" = self-hosted ]; then
+            XCODE_PATH=/Applications/Xcode.app
+          else
+            XCODE_PATH="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n1)"
+          fi
+          test -d "$XCODE_PATH/Contents/Developer"
           echo "DEVELOPER_DIR=$XCODE_PATH/Contents/Developer" >> "$GITHUB_ENV"
-      - run: brew install swiftlint xcodegen
+      - if: runner.environment != 'self-hosted'
+        run: brew install swiftlint xcodegen
+      - if: runner.environment == 'self-hosted'
+        run: command -v swiftlint && command -v xcodegen
       - run: ./Custom/check.sh

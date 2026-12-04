@@ -124,8 +124,10 @@ to the exact source commit in this public fork.
 
 ## What happens automatically
 
-The fork stays public and uses only GitHub's standard `ubuntu-latest` and
-`macos-26` hosted runners. Each custom job is disabled automatically if the
+The fork stays public and normally uses GitHub's standard `ubuntu-latest` and
+`macos-26` hosted runners. An explicitly enabled disposable MacBook VM can run
+trusted custom/main push checks and the protected release job; see
+[VM runner recovery](vm-runner.md). Each custom job is disabled automatically if the
 repository becomes private. Custom workflows upload no Actions artifacts and
 create no Actions caches. These rules are checked by `Custom/verify-config.mjs`.
 
