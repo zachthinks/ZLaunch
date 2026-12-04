@@ -94,6 +94,8 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case navigationCommands = "navigation.commands"
     case windowManagementEnabled = "windowManagement.enabled"
     case windowManagementShowInLauncher = "windowManagement.showInLauncher"
+    case focusModeEnabled = "windowManagement.focusModeEnabled"
+    case focusModeStrength = "windowManagement.focusModeStrength"
     case windowGap = "windowManagement.gap"
     case windowCycle = "windowManagement.cycle"
     case windowWrapsDisplays = "windowManagement.wrapDisplays"

@@ -465,6 +465,8 @@ enum SettingsSearchCatalog {
     ]
 
     private static let windowManagement: [SettingsSearchEntry] = [
+        .init(.windowManagementFocusMode, "Enable Focus Mode", keywords: ["blur", "focus", "background"]),
+        .init(.windowManagementFocusMode, "Blur strength", keywords: ["blur", "intensity", "background"]),
         .init(
             pane: .windowManagement,
             keywords: ["tile", "halves", "thirds", "maximize", "snap", "layouts", "arrangement"]),

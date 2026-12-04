@@ -329,6 +329,12 @@ some apps reinterpret frame writes while it is on, but never while VoiceOver is 
 break the screen reader. **This mitigation is inherited convention and unverified on macOS 26**; if a
 stock Electron app tiles correctly without it, delete the helper rather than keep it.
 
+## Moving a window to another Space
+
+ZLaunch adds **Move Window to Space…**, a hotkey-bindable picker that moves the captured
+window and follows it to an existing desktop on the same monitor. The implementation
+and limits are documented in [window-spaces.md](window-spaces.md).
+
 ## Switching Space
 
 Switch to Next/Previous Space does not move a window at all. It synthesises the **trackpad Dock swipe**

@@ -7,12 +7,15 @@ final class WindowCommandCoordinator {
     private let paletteCoordinator: PaletteCoordinator
     private let windowMover: WindowMover
     private let spaceSwitcher: SpaceSwitcher
+    private let moveToSpace: () -> Void
     private let customSizes: CustomWindowSizeStore
 
     init(
         settings: AppSettings, paletteCoordinator: PaletteCoordinator, windowMover: WindowMover,
-        spaceSwitcher: SpaceSwitcher, customSizes: CustomWindowSizeStore
+        spaceSwitcher: SpaceSwitcher, customSizes: CustomWindowSizeStore,
+        moveToSpace: @escaping () -> Void
     ) {
+        self.moveToSpace = moveToSpace
         self.settings = settings
         self.paletteCoordinator = paletteCoordinator
         self.windowMover = windowMover
@@ -22,6 +25,10 @@ final class WindowCommandCoordinator {
 
     func runWindowCommand(id: WindowCommand.ID) {
         guard settings.windowManagementEnabled else { return }
+        if id == .moveToSpace {
+            moveToSpace()
+            return
+        }
         if let direction = SpaceDirection(id) {
             // Restoring focus reactivates an app elsewhere, pulling its Space forward.
             if paletteCoordinator.isVisible { paletteCoordinator.hidePalette(restoreFocus: false) }

@@ -612,6 +612,14 @@ final class AppSettings {
         }
     }
 
+    var focusModeEnabled: Bool {
+        didSet { defaults.set(focusModeEnabled, forKey: Key.focusModeEnabled.rawValue) }
+    }
+
+    var focusModeStrength: Int {
+        didSet { defaults.set(focusModeStrength, forKey: Key.focusModeStrength.rawValue) }
+    }
+
     var windowManagementShowInLauncher: Bool {
         didSet {
             defaults.set(
@@ -800,6 +808,8 @@ final class AppSettings {
         case .menuSearchShowsAppleMenu: adopt(\.menuSearchShowsAppleMenu, from: stored)
         case .windowManagementEnabled: adopt(\.windowManagementEnabled, from: stored)
         case .windowManagementShowInLauncher: adopt(\.windowManagementShowInLauncher, from: stored)
+        case .focusModeEnabled: adopt(\.focusModeEnabled, from: stored)
+        case .focusModeStrength: adopt(\.focusModeStrength, from: stored)
         case .windowGap: adopt(\.windowGap, from: stored)
         case .windowCycle: adopt(\.windowCycle, from: stored)
         case .windowWrapsDisplays: adopt(\.windowWrapsDisplays, from: stored)
@@ -1086,6 +1096,8 @@ final class AppSettings {
         menuSearchDisabledApps =
             defaults.stringArray(forKey: Key.menuSearchDisabledApps.rawValue) ?? []
         menuSearchShowsAppleMenu = defaults.bool(forKey: Key.menuSearchShowsAppleMenu.rawValue)
+        focusModeEnabled = defaults.bool(forKey: Key.focusModeEnabled.rawValue)
+        focusModeStrength = min(100, max(0, defaults.object(forKey: Key.focusModeStrength.rawValue) as? Int ?? 65))
         windowManagementEnabled = defaults.bool(forKey: Key.windowManagementEnabled.rawValue)
         windowManagementShowInLauncher =
             defaults.object(forKey: Key.windowManagementShowInLauncher.rawValue) == nil

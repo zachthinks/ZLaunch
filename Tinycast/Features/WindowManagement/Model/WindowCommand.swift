@@ -41,6 +41,7 @@ struct WindowCommand: Identifiable, Hashable, Sendable {
         case toggleFullscreen = "toggle-fullscreen"
         case previousSpace = "previous-space"
         case nextSpace = "next-space"
+        case moveToSpace = "move-to-space"
     }
 
     /// What the mover has to do, so its dispatch stays exhaustive over the catalog.
@@ -52,6 +53,7 @@ struct WindowCommand: Identifiable, Hashable, Sendable {
         case fullscreen
         /// No window at all — a synthetic Dock gesture that moves between Spaces.
         case space
+        case spaceMove
     }
 
     /// The launcher section a command belongs to, and the order the Settings panel lists them in.
@@ -166,6 +168,7 @@ enum WindowCommandCatalog {
         case .toggleFullscreen: return "Toggle Fullscreen"
         case .previousSpace: return "Switch to Previous Space"
         case .nextSpace: return "Switch to Next Space"
+        case .moveToSpace: return "Move Window to Space…"
         }
     }
 
@@ -208,6 +211,7 @@ enum WindowCommandCatalog {
         case .toggleFullscreen: return "arrow.up.left.and.arrow.down.right.square"
         case .previousSpace: return "chevron.backward.2"
         case .nextSpace: return "chevron.forward.2"
+        case .moveToSpace: return "rectangle.on.rectangle"
         }
     }
 
@@ -216,6 +220,7 @@ enum WindowCommandCatalog {
         case .restore: return .restore
         case .toggleFullscreen: return .fullscreen
         case .previousSpace, .nextSpace: return .space
+        case .moveToSpace: return .spaceMove
         default: return .geometry
         }
     }
@@ -238,7 +243,7 @@ enum WindowCommandCatalog {
             return .moving
         case .toggleFullscreen:
             return .fullscreen
-        case .previousSpace, .nextSpace:
+        case .previousSpace, .nextSpace, .moveToSpace:
             return .spaces
         }
     }

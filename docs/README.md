@@ -42,6 +42,7 @@ open with an `## Invariants` section; read it before changing anything in that a
 [deeplinks](features/deeplinks.md) ·
 [navigation](features/navigation.md) ·
 [window management](features/window-management.md) ·
+[Focus Mode (ZLaunch)](features/focus-mode.md) ·
 [window layouts](features/window-layouts.md) ·
 [rooms](features/window-rooms.md) ·
 [custom commands](features/custom-commands.md) ·

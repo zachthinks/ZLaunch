@@ -14,6 +14,7 @@ enum WindowSpaceAccess {
         let uuid: String
         let desktops: [Desktop]
         let currentID: UInt64?
+        var spaceIDs: [UInt64] = []
     }
 
     struct Failure: LocalizedError {
@@ -61,7 +62,8 @@ enum WindowSpaceAccess {
             }
             let current = record["Current Space"] as? [String: Any]
             return Display(uuid: uuid.lowercased(), desktops: desktops,
-                           currentID: (current?["id64"] as? NSNumber)?.uint64Value)
+                           currentID: (current?["id64"] as? NSNumber)?.uint64Value,
+                           spaceIDs: spaces.compactMap { ($0["id64"] as? NSNumber)?.uint64Value })
         }
     }
 

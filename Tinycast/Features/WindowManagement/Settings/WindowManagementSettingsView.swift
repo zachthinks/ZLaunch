@@ -21,6 +21,8 @@ struct WindowManagementSettingsView: View {
                 showsIcon: true,
                 showsHeader: false)
 
+            FocusModeSettingsSection()
+
             Group {
                 options
                 WindowLayoutsSection(

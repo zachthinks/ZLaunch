@@ -55,6 +55,8 @@ extension SettingsBackup {
             menuSearchShowsAppleMenu: s.menuSearchShowsAppleMenu,
             windowManagementEnabled: s.windowManagementEnabled,
             windowManagementShowInLauncher: s.windowManagementShowInLauncher,
+            focusModeEnabled: s.focusModeEnabled,
+            focusModeStrength: s.focusModeStrength,
             windowGap: s.windowGap,
             windowCycle: s.windowCycle.rawValue,
             windowWrapsDisplays: s.windowWrapsDisplays,
@@ -382,6 +384,14 @@ extension SettingsBackup {
         }
         if let flag = s.windowManagementShowInLauncher {
             settings.windowManagementShowInLauncher = flag
+            count += 1
+        }
+        if let enabled = s.focusModeEnabled {
+            settings.focusModeEnabled = enabled
+            count += 1
+        }
+        if let strength = s.focusModeStrength {
+            settings.focusModeStrength = min(100, max(0, strength))
             count += 1
         }
         if let gap = s.windowGap {

@@ -23,7 +23,7 @@ enum SyncSettingScope {
             .dictationMicrophone, .fileSearchEnabled, .fileSearchScopes, .notesEnabled,
             .notesFolder, .snippetsFolder, .navigationEnabled, .windowManagementEnabled,
             .clipboardEnabled, .paletteStyle, .fileSearchFilter,
-            .secureItemsIdleSeconds, .secureItemsClipboardSeconds:
+            .secureItemsIdleSeconds, .secureItemsClipboardSeconds, .focusModeEnabled, .focusModeStrength:
             nil
         case .showInMenuBar: .showInMenuBar
         case .appearance, .animationsEnabled, .iconStyle: .appearance

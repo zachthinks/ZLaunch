@@ -137,6 +137,9 @@ enum SettingsFileSchema {
         case .windowManagementEnabled: return bind(settings, \.windowManagementEnabled)
         case .windowManagementShowInLauncher:
             return bind(settings, \.windowManagementShowInLauncher)
+        case .focusModeEnabled: return bind(settings, \.focusModeEnabled)
+        case .focusModeStrength:
+            return bind(settings, \.focusModeStrength) { (0...100).contains($0) ? $0 : nil }
         case .windowGap:
             return bind(settings, \.windowGap) {
                 WindowPlacementEngine.gapRange.contains($0) ? $0 : nil

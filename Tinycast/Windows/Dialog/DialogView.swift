@@ -48,6 +48,7 @@ struct DialogView: View {
 
                 switch request.accessory {
                 case .volume(let volume): VolumeSlider(state: volume)
+                case .windowSpace(let selection): WindowSpacePicker(selection: selection)
                 case .snippetArguments(let arguments):
                     SnippetArgumentFields(
                         state: arguments, onSubmit: { onChoose(request.defaultIndex) })

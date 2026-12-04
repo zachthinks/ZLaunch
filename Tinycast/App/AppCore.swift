@@ -139,7 +139,14 @@ final class AppCore {
         settingsCoordinator: settingsCoordinator, settings: settings, core: self)
     @ObservationIgnored private(set) lazy var windowCommandCoordinator = WindowCommandCoordinator(
         settings: settings, paletteCoordinator: paletteCoordinator, windowMover: windowMover,
-        spaceSwitcher: spaceSwitcher, customSizes: customWindowSizes)
+        spaceSwitcher: spaceSwitcher, customSizes: customWindowSizes,
+        moveToSpace: { [weak self] in self?.windowSpaceCoordinator.show() })
+    @ObservationIgnored private(set) lazy var windowSpaceCoordinator = WindowSpaceCoordinator(
+        settings: settings, palette: paletteCoordinator, switcher: spaceSwitcher,
+        pick: { [weak self] selection in await self?.dialogs.pickWindowSpace(selection) },
+        dismiss: { [weak self] in self?.dialogs.dismissWindowSpace() },
+        report: { [weak self] message in self?.showMessage(message, tone: .danger) })
+    @ObservationIgnored private let focusModeController = FocusModeController()
     @ObservationIgnored private(set) lazy var customWindowSizeCoordinator =
         CustomWindowSizeCoordinator(
             store: customWindowSizes, settings: settings, appIndex: appIndex, hotKeys: hotKeys,
@@ -476,6 +483,7 @@ final class AppCore {
             // Unconditional: a disabled feature has to take its command rows down with it.
             snippetCoordinator.applySnippetsLauncherPresence()
 
+            focusModeController.update(enabled: settings.focusModeEnabled, strength: settings.focusModeStrength)
             observeFeatureSwitches()
 
             if !OnboardingState.hasOnboarded {
@@ -725,6 +733,8 @@ final class AppCore {
         clipboardTextIndexer?.stop()
         // Caps Lock first: its remap is the one teardown that outlives the process.
         hyperKey.prepareForTermination()
+        windowSpaceCoordinator.stop()
+        focusModeController.stop()
         windowLayoutCoordinator.prepareForTermination()
         roomCoordinator.prepareForTermination()
         inputSourceSwitcher.endSession()
@@ -814,6 +824,12 @@ final class AppCore {
         track(
             { _ = $0.automaticallyCheckForUpdates },
             reproject: { $0.updateCoordinator.applyAutomaticChecking() })
+        track(
+            { _ = $0.focusModeEnabled; _ = $0.focusModeStrength },
+            reproject: {
+                $0.focusModeController.update(
+                    enabled: $0.settings.focusModeEnabled, strength: $0.settings.focusModeStrength)
+            })
         track({ _ = $0.iCloudSyncEnabled }, reproject: { $0.cloudSyncCoordinator.applyEnabled() })
         track(
             {
@@ -821,6 +837,7 @@ final class AppCore {
                 _ = $0.windowManagementShowInLauncher
             },
             reproject: {
+                $0.windowSpaceCoordinator.applyEnabled()
                 $0.applyWindowCommandsPresence()
                 $0.customWindowSizeCoordinator.applyCustomWindowSizesPresence()
             })

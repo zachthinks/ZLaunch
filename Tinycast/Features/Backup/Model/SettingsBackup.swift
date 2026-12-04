@@ -72,6 +72,8 @@ struct SettingsBackup: Codable {
         var menuSearchShowsAppleMenu: Bool?
         var windowManagementEnabled: Bool?
         var windowManagementShowInLauncher: Bool?
+        var focusModeEnabled: Bool?
+        var focusModeStrength: Int?
         var windowGap: Int?
         var windowCycle: String?
         var windowWrapsDisplays: Bool?

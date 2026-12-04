@@ -60,6 +60,8 @@ enum AppSettingsKey: String, CaseIterable {
     case menuSearchShowsAppleMenu = "menuSearchShowsAppleMenu"
     case windowManagementEnabled = "windowManagementEnabled"
     case windowManagementShowInLauncher = "windowManagementShowInLauncher"
+    case focusModeEnabled = "focusModeEnabled"
+    case focusModeStrength = "focusModeStrength"
     case windowGap = "windowManagementGap"
     case windowCycle = "windowManagementCycleMode"
     case windowWrapsDisplays = "windowManagementWrapDisplays"

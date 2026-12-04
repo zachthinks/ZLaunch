@@ -147,7 +147,9 @@ struct WindowCommandTests {
 
     static func testCatalog() {
         let commands = WindowCommandCatalog.all
-        expect(commands.count == 39, "catalog contains all 39 agreed commands")
+        expect(commands.count == 40, "catalog includes the move-and-follow Space picker")
+        expect(commands.contains { $0.id.rawValue == "move-to-space" && $0.group == .spaces },
+               "move-to-space is available to launcher and hotkey settings")
         expect(commands.map(\.id) == WindowCommand.ID.allCases, "catalog covers every ID once")
         expect(
             Set(commands.map { $0.name.lowercased() }).count == commands.count, "names are unique")
@@ -214,7 +216,7 @@ struct WindowCommandTests {
         expect(grouped.first { $0.group == .thirds }?.commands.count == 5, "five thirds")
         expect(grouped.first { $0.group == .sizing }?.commands.count == 11, "eleven sizing commands")
         expect(grouped.first { $0.group == .moving }?.commands.count == 10, "ten moving commands")
-        expect(grouped.first { $0.group == .spaces }?.commands.count == 2, "two space commands")
+        expect(grouped.first { $0.group == .spaces }?.commands.count == 3, "Space switches and move picker")
 
         expect(
             WindowPlacementEngine.isTileCommand(.leftHalf)

@@ -64,6 +64,24 @@ final class DialogController: NSObject, NSWindowDelegate {
         return await present(request) == recoveryIndex
     }
 
+    func pickWindowSpace(_ selection: WindowSpaceSelection) async -> UInt64? {
+        let request = DialogRequest(
+            title: String(localized: "Move Window to Space…"),
+            message: String(localized: "Move this window and follow it on the same monitor."),
+            symbol: "rectangle.on.rectangle",
+            actions: [
+                DialogAction(title: String(localized: "Move and Follow")),
+                DialogAction(title: String(localized: "Cancel"), role: .cancel)
+            ],
+            defaultIndex: 0, cancelIndex: 1, accessory: .windowSpace(selection))
+        guard await present(request) == 0 else { return nil }
+        return selection.selectedID
+    }
+
+    func dismissWindowSpace() {
+        if case .windowSpace = accessory { finish(1) }
+    }
+
     func pickVolume(current: Float32) async -> Float32? {
         let volume = VolumeState(level: Double(current))
         let request = DialogRequest(
@@ -114,7 +132,7 @@ final class DialogController: NSObject, NSWindowDelegate {
             onPresentationChanged(true)
             let width =
                 switch request.accessory {
-                case nil, .volume: metrics.size.dialogCompactWidth
+                case nil, .volume, .windowSpace: metrics.size.dialogCompactWidth
                 case .snippetArguments(let arguments) where arguments.asksOnlyForChoices:
                     metrics.size.dialogCompactWidth
                 case .snippetArguments, .clipboardText: metrics.size.dialogWidth
@@ -140,8 +158,13 @@ final class DialogController: NSObject, NSWindowDelegate {
                     finish(request.defaultIndex)
                 case .increment, .decrement:
                     // Keying the slider lands on the same values Volume Up/Down produce.
-                    guard case .volume(let volume) = request.accessory else { return }
-                    volume.level = VolumeLevel.stepped(volume.level, up: key == .increment)
+                    switch request.accessory {
+                    case .volume(let volume):
+                        volume.level = VolumeLevel.stepped(volume.level, up: key == .increment)
+                    case .windowSpace(let selection):
+                        selection.step(key == .increment ? -1 : 1)
+                    default: break
+                    }
                 case .tab, .backtab:
                     guard case .snippetArguments(let arguments) = request.accessory else { return }
                     arguments.moveFocus(backwards: key == .backtab)

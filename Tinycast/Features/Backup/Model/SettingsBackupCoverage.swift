@@ -51,6 +51,8 @@ enum SettingsBackupCoverage {
         "menuSearchShowsAppleMenu": .menuSearchShowsAppleMenu,
         "windowManagementEnabled": .windowManagementEnabled,
         "windowManagementShowInLauncher": .windowManagementShowInLauncher,
+        "focusModeEnabled": .focusModeEnabled,
+        "focusModeStrength": .focusModeStrength,
         "windowGap": .windowGap,
         "windowCycle": .windowCycle,
         "windowWrapsDisplays": .windowWrapsDisplays,
