@@ -12,15 +12,21 @@ final class FocusModeTracker {
 
     var requiresFocusedWindow: Bool { trusted }
 
-    var focusedWindowID: UInt32? {
+    func focusedWindow(anchorHeight: CGFloat) -> (id: UInt32, frame: CGRect)? {
         guard trusted, let observedPID else { return nil }
         if observedPID == ProcessInfo.processInfo.processIdentifier {
-            return NSApp.keyWindow.flatMap { $0.canBecomeMain ? UInt32($0.windowNumber) : nil }
+            guard let window = NSApp.keyWindow, window.canBecomeMain else { return nil }
+            let frame = window.frame
+            return (UInt32(window.windowNumber),
+                    CGRect(x: frame.minX, y: anchorHeight - frame.maxY,
+                           width: frame.width, height: frame.height))
         }
         let application = AXWindowAccess.application(for: observedPID, timeout: 0.05)
         guard let window = AXWindowAccess.element(application, kAXFocusedWindowAttribute) else { return nil }
         AXUIElementSetMessagingTimeout(window, 0.05)
-        return AXWindowAccess.windowID(of: window)
+        guard let id = AXWindowAccess.windowID(of: window),
+            let frame = AXWindowAccess.frame(of: window), !frame.isEmpty else { return nil }
+        return (id, frame)
     }
 
     func update(pid: pid_t?) {

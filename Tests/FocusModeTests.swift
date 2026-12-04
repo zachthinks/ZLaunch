@@ -57,6 +57,22 @@ struct FocusModeTests {
         precondition(FocusModePolicy.plan(windows: [sameAppOtherMonitor], activePID: 20,
             screens: [screen, other], requiresFocusedWindow: true) == nil,
             "An unresolved focused window must not blur a different window")
+        for offset in [-2000.0, 2000.0] {
+            let animated = FocusModePolicy.Window(id: front.id, pid: front.pid, layer: 0,
+                frame: front.frame.offsetBy(dx: offset, dy: 0), alpha: 1)
+            let stable = FocusModePolicy.plan(windows: [animated], activePID: front.pid,
+                screens: [screen, other], focusedWindowID: front.id, focusedWindowFrame: front.frame)
+            precondition(stable?.frame == other.visibleFrame,
+                         "Space animation coordinates must not move the overlay to a neighboring display")
+        }
+        let moved = FocusModePolicy.plan(windows: [front], activePID: front.pid,
+            screens: [screen, other], focusedWindowID: front.id, focusedWindowFrame: background.frame)
+        precondition(moved?.frame == screen.visibleFrame, "A real AX window move must still change monitors")
+        let slidingFullscreen = FocusModePolicy.Window(id: 4, pid: 20, layer: 0,
+            frame: screen.frame.offsetBy(dx: 1500, dy: 0), alpha: 1)
+        precondition(FocusModePolicy.plan(windows: [slidingFullscreen], activePID: 20,
+            screens: [screen, other], focusedWindowID: 4, focusedWindowFrame: screen.frame) == nil,
+            "Fullscreen suppression must use stable geometry during a Space animation")
         var options = FocusModePolicy.Options()
         options.strength = 42
         options.darkStrength = 83

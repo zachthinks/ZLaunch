@@ -41,7 +41,9 @@ value. New behavior is opt-in and the original defaults remain unchanged.
   Accessibility grant enables AX focus-window notifications; no automatic prompt is
   shown and polling remains available without permission or for unsupported apps.
   With permission, the focused AX window is matched to CG window order through the
-  existing window-management ID helper. A temporarily absent focused window hides
+  existing window-management ID helper. Monitor selection and fullscreen suppression use
+  its Accessibility frame, so compositor coordinates sliding through a neighboring display
+  during a Space animation cannot move the overlay there. A temporarily absent focused window hides
   the effect instead of selecting a different window on another monitor.
 - The panel belongs to one Space and moves when ordered behind the new target; it
   does not cover the incoming desktop throughout a Space animation. An unchanged

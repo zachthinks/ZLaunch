@@ -53,16 +53,18 @@ enum FocusModePolicy {
 
     static func plan(windows: [Window], activePID: Int32, screens: [Screen],
                      highlightApp: Bool = false, focusedWindowID: UInt32? = nil,
-                     requiresFocusedWindow: Bool = false) -> Plan? {
+                     requiresFocusedWindow: Bool = false, focusedWindowFrame: CGRect? = nil) -> Plan? {
         guard !requiresFocusedWindow || focusedWindowID != nil else { return nil }
         guard let window = windows.first(where: {
             $0.pid == activePID && $0.layer == 0 && $0.alpha > 0 && !$0.frame.isEmpty
                 && (focusedWindowID == nil || $0.id == focusedWindowID)
-        }), let screen = screens.max(by: {
-            area($0.frame.intersection(window.frame)) < area($1.frame.intersection(window.frame))
-        }), area(screen.frame.intersection(window.frame)) > 0 else { return nil }
+        }) else { return nil }
+        let frame = focusedWindowFrame ?? window.frame
+        guard let screen = screens.max(by: {
+            area($0.frame.intersection(frame)) < area($1.frame.intersection(frame))
+        }), area(screen.frame.intersection(frame)) > 0 else { return nil }
         let covered = screen.frame.insetBy(dx: 1, dy: 1)
-        guard !window.frame.contains(covered) else { return nil }
+        guard !frame.contains(covered) else { return nil }
         let anchor = highlightApp ? windows.last(where: {
             $0.pid == activePID && $0.layer == 0 && $0.alpha > 0
                 && area($0.frame.intersection(screen.frame)) > 0

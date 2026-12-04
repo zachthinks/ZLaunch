@@ -118,10 +118,12 @@ final class FocusModeController {
         let choices = screens.map {
             FocusModePolicy.Screen(frame: flip($0.frame), visibleFrame: flip($0.visibleFrame))
         }
+        let focusedWindow = tracker.focusedWindow(anchorHeight: anchorHeight)
         guard let plan = FocusModePolicy.plan(windows: windows, activePID: application.processIdentifier,
                                               screens: choices, highlightApp: options.highlightApp,
-                                              focusedWindowID: tracker.focusedWindowID,
-                                              requiresFocusedWindow: tracker.requiresFocusedWindow) else {
+                                              focusedWindowID: focusedWindow?.id,
+                                              requiresFocusedWindow: tracker.requiresFocusedWindow,
+                                              focusedWindowFrame: focusedWindow?.frame) else {
             hide()
             return
         }
