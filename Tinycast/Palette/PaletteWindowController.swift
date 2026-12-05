@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import QuickLookUI
 import SwiftUI
 
 @MainActor
@@ -22,6 +23,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
     /// Live only between mouse-down and mouse-up on a drag handle; nil means a move was ours.
     private var drag: DragSession?
     private let dropGuides = PaletteDropGuideController()
+    let quickLook = PaletteQuickLookController()
     /// ⌘V: `Edit ▸ Paste` claims it before `sendEvent` whenever the board also carries text.
     private var pasteMonitor: Any?
     /// ⌘esc: the window server claims it, so no keystroke is left for the responder chain to see.
@@ -44,6 +46,10 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
 
     init(core: AppCore) {
         self.core = core
+        super.init()
+        quickLook.onKeyLost = { [unowned core] in
+            core.paletteCoordinator.hidePalette(restoreFocus: false)
+        }
     }
 
     var isVisible: Bool { panel?.isVisible ?? false }
@@ -162,8 +168,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
 
     /// A local monitor sees the key before menu dispatch; returning nil swallows it.
     private func installPasteMonitor() {
-        pasteMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) {
-            [weak self] event in
+        pasteMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, self.panel?.isKeyWindow == true,
                 Self.commandCharacter(from: event) == "v"
             else { return event }
@@ -189,6 +194,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         core.inputSourceSwitcher.endSession()
         core.calendarCoordinator.paletteDidHide()
         core.roomCoordinator.paletteDidHide()
+        quickLook.close()
         core.palette.noteVisible(false)
         core.clipboardStore.setTextSearchActive(false)
         // Drop the anchor, so the next summon re-resolves for the screen in use then.
@@ -212,8 +218,9 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
             popToRoot()
             return
         }
-        popToRootTimer = Timer.scheduledTimer(withTimeInterval: timeout.interval, repeats: false) {
-            [weak self] _ in
+        popToRootTimer = Timer.scheduledTimer(
+            withTimeInterval: timeout.interval, repeats: false
+        ) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, !self.core.extensions.isAuthorizing else { return }
                 self.popToRootTimer = nil
@@ -263,6 +270,10 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         guard isVisible, !core.isShowingDialog else { return }
         if core.palette.mode == .secureItems, core.secureItemsCoordinator.isBusy { return }
         if core.palette.menuOpen { return }
+        if quickLook.isVisible {
+            quickLook.noteKeyLost()
+            return
+        }
         // A file panel sets its own level under ours, so sink rather than dismiss.
         if NSApp.modalWindow != nil {
             panel?.level = .normal
@@ -301,6 +312,25 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
             let contentSize = panel.frame.insetBy(dx: renderingOutset, dy: renderingOutset).size
             panel.setFrameOrigin(
                 PalettePlacement.frame(at: snapped, size: contentSize, outset: renderingOutset).origin)
+        }
+    }
+
+    // MARK: - Quick Look
+
+    nonisolated override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel?) -> Bool {
+        MainActor.assumeIsolated { quickLook.acceptsControl }
+    }
+
+    nonisolated override func beginPreviewPanelControl(_ panel: QLPreviewPanel?) {
+        guard let panel else { return }
+        MainActor.assumeIsolated { quickLook.beginControl(of: panel) }
+    }
+
+    nonisolated override func endPreviewPanelControl(_ panel: QLPreviewPanel?) {
+        guard let panel else { return }
+        MainActor.assumeIsolated {
+            quickLook.endControl(of: panel)
+            if isVisible { self.panel?.makeKey() }
         }
     }
 

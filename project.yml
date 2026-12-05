@@ -35,6 +35,16 @@ settings:
       STRIP_SWIFT_SYMBOLS: YES
       DEAD_CODE_STRIPPING: YES
 
+schemes:
+  Tinycast:
+    build:
+      targets:
+        Tinycast: all
+    test:
+      language: en
+      targets:
+        - TinycastTests
+
 targets:
   Tinycast:
     type: application
@@ -96,6 +106,8 @@ targets:
         LD_RUNPATH_SEARCH_PATHS:
           - "$(inherited)"
           - "@executable_path/../Frameworks"
+        # Pinned: Debug's product name and release.yml's PRODUCT_NAME would rename the module.
+        PRODUCT_MODULE_NAME: Tinycast
       configs:
         Release:
           PROVISIONING_PROFILE_SPECIFIER: ZLaunch Developer ID
@@ -106,6 +118,34 @@ targets:
           PRODUCT_NAME: ZLaunch Dev
           ZLAUNCH_URL_SCHEME: zlaunch-dev
           PRODUCT_BUNDLE_IDENTIFIER: com.zachthinks.zlaunch.dev
+
+  TinycastTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/TinycastTests
+        excludes:
+          - Fixtures
+      # A folder reference keeps fixtures at their own paths inside the bundle.
+      - path: Tests/TinycastTests/Fixtures
+        type: folder
+        buildPhase: resources
+      # Helper-only: the app never links Vision, PDFKit or Core ML.
+      - Tinycast/Features/Clipboard/Service/ClipboardTextExtractor.swift
+      - Tinycast/Features/Dictation/Helper/DictationTensor.swift
+      - Tinycast/Features/Dictation/Helper/DictationTokenizer.swift
+      - Tinycast/Features/Dictation/Helper/DictationMel.swift
+    dependencies:
+      - target: Tinycast
+    configFiles:
+      Debug: Config/Tinycast.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(TINYCAST_BUNDLE_IDENTIFIER).tests"
+        GENERATE_INFOPLIST_FILE: YES
+        # Explicit: the host is named after Debug's product, not after its target.
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ZLaunch Dev.app/Contents/MacOS/ZLaunch Dev"
+        BUNDLE_LOADER: "$(TEST_HOST)"
 
   ClipboardTextHelper:
     type: tool

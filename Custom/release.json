@@ -1,7 +1,7 @@
 {
-  "version": "0.1.28",
-  "upstream_tag": "v0.17.0",
-  "upstream_commit": "c2690533874e22df6bef89e8288b2e4e246bc258",
+  "version": "0.1.29",
+  "upstream_tag": "v0.19.1",
+  "upstream_commit": "01d992663d7dab0f1df6f64e273762d9d843ae27",
   "repository": "zachthinks/ZLaunch",
   "team": "FVY9AS28CU",
   "upstream_prerelease": false

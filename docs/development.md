@@ -11,7 +11,7 @@ verifying a change is [testing.md](testing.md).
 - Xcode 27: it provides the SwiftUI macro plugin and the SDK.
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen), and for linting:
   `brew install swiftlint`.
-- Node, for the generators and the local test stub servers `run-tests.sh` drives. It is the only
+- Node, for the generators and the local stub servers some test suites start. It is the only
   scripting runtime here; building the app still needs none of it.
 
 ## First-time setup
@@ -50,13 +50,13 @@ The app target builds and embeds `ClipboardTextHelper` under `Contents/Helpers`,
 Build the app scheme to include it; copying only the main executable omits OCR support. The helper's
 executable name stays fixed even when release builds override the app's product name for a channel.
 
-Dictation similarly embeds its Swift/Core ML helper, named `Tinycast Dev Dictation` in Debug and
+Dictation similarly embeds its Swift/Core ML helper, named `ZLaunch Dev Dictation` in Debug and
 `Tinycast Dictation` in Release, in an accessory `.app` bundle without a bundled icon. Model weights
 download on demand; none are app resources.
 
 ### The dev channel
 
-Debug builds are a separate channel: **`Tinycast Dev.app`**, bundle id `com.abueammar.tinycast.dev`.
+Debug builds are a separate channel: **`ZLaunch Dev.app`**, bundle id `com.zachthinks.zlaunch.dev`.
 Every persisted thing is keyed by bundle id: `~/Library/Preferences/<id>.plist` (settings and hotkey
 bindings), `~/Library/Application Support/<id>/` (the onboarding marker, Notes, snippets, quicklinks,
 clipboard history, calculator history, launch ranking and frequent emoji; Notes and snippets unless
@@ -85,7 +85,7 @@ Consequences worth knowing:
 
 Settings runs as a second instance of the app, started with `--role=settings` and linked to the main app
 over its stdin and stdout, so it cannot be launched on its own. Open Settings, then attach Xcode's
-debugger to that process (Debug › Attach to Process, the `Tinycast Dev` entry whose arguments name the
+debugger to that process (Debug › Attach to Process, the `ZLaunch Dev` entry whose arguments name the
 role). See [architecture.md](architecture.md#the-settings-process).
 
 ## Editor
@@ -117,30 +117,16 @@ file added since reads _cannot find type X in scope_, in every file, until you r
 also mixes Release entries in with Debug and lets them win. `Scripts/sync-lsp.sh` keeps the mode
 `manual`, where `.compile` is the single source of truth.
 
-### Symbols in `Tests/`
+### Tests in the editor
 
-`xcodebuild` never compiles the harnesses (they are not in the Xcode project), so nothing emits a
-compile command for them, and without one an open harness reports every shipped type it uses as _cannot
-find in scope_. Measured on `FuzzTests.swift`: 60 errors with no entry, 0 with one.
-
-```sh
-./Scripts/run-tests.sh --index    # merge the harness compile commands into .compile
-```
-
-It reads the source lists from `run-tests.sh` itself, so they cannot drift from what the suite actually
-compiles. `Scripts/sync-lsp.sh` runs it too. Three things it has to get right, all of which fail
-silently otherwise: every path is absolute, because `sourcekit-lsp` resolves the command itself and does
-not apply `directory` to relative arguments; the command carries an explicit `-sdk`; and each entry
-claims **only files under `Tests/`**: its harness plus any helper compiled beside it. The command
-still lists every shipped source it compiles, so symbols resolve inside the harness, but claiming a
-shipped source too would hand it this three-file command instead of the app's, and `.compile` is
-last-wins.
-
-A benchmark that stays out of the suite still needs flags, so `run-tests.sh` registers it as
-`run index <name> <source...>`: `--index` emits its compile command and the runner never queues it.
-
-Re-run it after adding a harness, then **Swift: Restart LSP Server** from the Command Palette; an
+`TinycastTests` is an ordinary target of the project, so `.compile` covers the suites once a build has
+compiled them: the **Build Tinycast.app (debug)** task builds with `build-for-testing` for that reason.
+Re-run it after adding a suite, then **Swift: Restart LSP Server** from the Command Palette; an
 already-running server does not re-read `.compile`.
+
+Xcode's test navigator lists and runs the suites with no setup. VS Code's Swift extension discovers
+tests only in SwiftPM packages, so there run a suite with
+`xcodebuild test … -only-testing:TinycastTests/<Suite>` ([testing.md](testing.md#the-test-suite)).
 
 ## Linting
 

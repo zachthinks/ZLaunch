@@ -8,11 +8,13 @@ struct InstalledCLIProvider: AIProvider {
     init(
         kind: InstalledAIKind, executable: URL?, model: String, effort: String?, workspace: URL,
         launch: InstalledAILaunch = InstalledAILaunch(), toolServers: AIToolServerSession? = nil,
-        toolSession: AIToolSession? = nil
+        toolSession: AIToolSession? = nil,
+        hasManagedMCPPolicy: @escaping @Sendable () -> Bool = { InstalledAIManager.hasManagedMCPPolicy }
     ) {
         runner = InstalledCLITurnRunner(
             kind: kind, executable: executable, model: model, effort: effort,
-            workspace: workspace, launch: launch, toolServers: toolServers, toolSession: toolSession)
+            workspace: workspace, launch: launch, toolServers: toolServers, toolSession: toolSession,
+            hasManagedMCPPolicy: hasManagedMCPPolicy)
     }
 
     func stream(_ request: AIRequest) -> AIProviderStream {
@@ -53,6 +55,7 @@ private final class InstalledCLITurnRunner {
     private let launch: InstalledAILaunch
     private let toolServers: AIToolServerSession?
     private let toolSession: AIToolSession?
+    private let hasManagedMCPPolicy: @Sendable () -> Bool
     private var bridge: OpenCodeMCPBridge?
 
     private var token: TurnToken?
@@ -76,8 +79,10 @@ private final class InstalledCLITurnRunner {
     init(
         kind: InstalledAIKind, executable: URL?, model: String, effort: String?, workspace: URL,
         launch: InstalledAILaunch, toolServers: AIToolServerSession? = nil,
-        toolSession: AIToolSession? = nil
+        toolSession: AIToolSession? = nil,
+        hasManagedMCPPolicy: @escaping @Sendable () -> Bool
     ) {
+        self.hasManagedMCPPolicy = hasManagedMCPPolicy
         self.kind = kind
         self.launch = launch
         configuredExecutable = executable
@@ -359,7 +364,7 @@ private final class InstalledCLITurnRunner {
 
     /// What this turn may offer: nothing at all unless the route is Claude and MCP armed it.
     private func resolvedToolServers() async -> [AIToolServer] {
-        guard kind == .claude, let toolServers, !InstalledAIManager.hasManagedMCPPolicy else {
+        guard kind == .claude, let toolServers, !hasManagedMCPPolicy() else {
             return []
         }
         return await toolServers.servers()
@@ -395,7 +400,8 @@ private final class InstalledCLITurnRunner {
             } else {
                 // A route with nothing to call keeps every tool off and the turn to one request.
                 result += ["--disallowedTools", "*", "--max-turns", "1"]
-                result += InstalledAIManager.claudeWithoutMCPArguments
+                result += InstalledAIManager.claudeWithoutMCPArguments(
+                    hasManagedMCPPolicy: hasManagedMCPPolicy())
             }
             if let effort { result += ["--effort", effort] }
             return result

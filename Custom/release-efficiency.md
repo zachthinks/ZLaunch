@@ -8,7 +8,7 @@ bring forward current main, finalize the source and version, and push once.
 Dispatch custom-sync.yml with verify_current_release=true and the full reviewed
 commit. Its reusable checks wait for the matching push verification instead of
 starting a second macOS suite. The full suite, lint, model purity, project
-consistency, unsigned Debug build and bundle checks remain in Custom/check.sh.
+consistency, ad-hoc signed Debug test build and bundle checks remain in Custom/check.sh.
 
 Reuse verifies repository and head repository, exact SHA, custom/main branch,
 push event, custom-checks.yml path, successful latest run and attempt, successful
