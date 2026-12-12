@@ -41,7 +41,9 @@ value. New behavior is opt-in and the original defaults remain unchanged.
   Accessibility grant enables AX focus-window notifications; no automatic prompt is
   shown and polling remains available without permission or for unsupported apps.
   With permission, the focused AX window is matched to CG window order through the
-  existing window-management ID helper. Monitor selection and fullscreen suppression use
+  existing window-management ID helper. Native fullscreen state suppresses the overlay even
+  when the reported frame is inset; local windows use their AppKit fullscreen state.
+  Monitor selection and the geometric fullscreen fallback use
   its Accessibility frame, so compositor coordinates sliding through a neighboring display
   during a Space animation cannot move the overlay there. A temporarily absent focused window hides
   the effect instead of selecting a different window on another monitor.
@@ -77,6 +79,7 @@ checks the hold shortcut's repeat, release, recorder, rebind and disable paths.
 `FocusModeControllerProbe` is an explicitly launched AppKit probe, excluded from the
 parallel suite; it checks real overlay ordering, reveal, single-panel reuse and stop.
 Its `--require-ax` option verifies live focus events; `--hold` logs Space transitions.
+`--fullscreen` checks that entering native fullscreen hides the overlay and leaving restores it.
 AppKit compositor behavior requires guest UI verification:
 activate windows from different apps, click a background window through the overlay,
 change strength, open a menu, switch Space, enter fullscreen and disable the feature.

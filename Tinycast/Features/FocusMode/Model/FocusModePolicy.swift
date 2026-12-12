@@ -53,7 +53,9 @@ enum FocusModePolicy {
 
     static func plan(windows: [Window], activePID: Int32, screens: [Screen],
                      highlightApp: Bool = false, focusedWindowID: UInt32? = nil,
-                     requiresFocusedWindow: Bool = false, focusedWindowFrame: CGRect? = nil) -> Plan? {
+                     requiresFocusedWindow: Bool = false, focusedWindowFrame: CGRect? = nil,
+                     focusedWindowIsFullScreen: Bool = false) -> Plan? {
+        guard !focusedWindowIsFullScreen else { return nil }
         guard !requiresFocusedWindow || focusedWindowID != nil else { return nil }
         guard let window = windows.first(where: {
             $0.pid == activePID && $0.layer == 0 && $0.alpha > 0 && !$0.frame.isEmpty

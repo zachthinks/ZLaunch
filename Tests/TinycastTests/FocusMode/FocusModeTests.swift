@@ -5,6 +5,25 @@ import Foundation
 
 @MainActor
 struct FocusModeTests {
+    @Test(arguments: [false, true])
+    func nativeFullscreenSuppressesOverlayWithInsetFrame(highlightApp: Bool) {
+        let screen = FocusModePolicy.Screen(
+            frame: CGRect(x: 0, y: 0, width: 1440, height: 900),
+            visibleFrame: CGRect(x: 0, y: 25, width: 1440, height: 825))
+        let window = FocusModePolicy.Window(id: 1, pid: 10, layer: 0,
+            frame: screen.visibleFrame, alpha: 1)
+        let fullscreen = FocusModePolicy.plan(windows: [window], activePID: 10,
+            screens: [screen], highlightApp: highlightApp, focusedWindowID: 1,
+            requiresFocusedWindow: true, focusedWindowFrame: window.frame,
+            focusedWindowIsFullScreen: true)
+        #expect(fullscreen == nil)
+        let restored = FocusModePolicy.plan(windows: [window], activePID: 10,
+            screens: [screen], highlightApp: highlightApp, focusedWindowID: 1,
+            requiresFocusedWindow: true, focusedWindowFrame: window.frame,
+            focusedWindowIsFullScreen: false)
+        #expect(restored?.windowID == 1)
+    }
+
     @Test func customBehavior() {
         let screen = FocusModePolicy.Screen(
             frame: CGRect(x: 0, y: 0, width: 1440, height: 900),

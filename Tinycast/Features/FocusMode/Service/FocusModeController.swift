@@ -123,7 +123,8 @@ final class FocusModeController {
                                               screens: choices, highlightApp: options.highlightApp,
                                               focusedWindowID: focusedWindow?.id,
                                               requiresFocusedWindow: tracker.requiresFocusedWindow,
-                                              focusedWindowFrame: focusedWindow?.frame) else {
+                                              focusedWindowFrame: focusedWindow?.frame,
+                                              focusedWindowIsFullScreen: focusedWindow?.isFullScreen ?? false) else {
             hide()
             return
         }

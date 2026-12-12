@@ -7,7 +7,7 @@ struct FocusModeControllerProbe {
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
         let window = NSWindow(contentRect: NSRect(x: 150, y: 150, width: 600, height: 400),
-                              styleMask: [.titled, .closable], backing: .buffered, defer: false)
+                              styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         window.title = "Focus Mode Space Probe"
         window.isReleasedWhenClosed = false
         window.makeKeyAndOrderFront(nil)
@@ -86,6 +86,30 @@ struct FocusModeControllerProbe {
                 failures += 1
             }
             controller.update(options: FocusModePolicy.Options(enabled: true))
+            if CommandLine.arguments.contains("--fullscreen") {
+                window.toggleFullScreen(nil)
+                let entryDeadline = ContinuousClock.now + .seconds(5)
+                while (!window.styleMask.contains(.fullScreen) || panel.isVisible)
+                    && ContinuousClock.now < entryDeadline {
+                    try await Task.sleep(for: .milliseconds(50))
+                }
+                try await Task.sleep(for: .seconds(1))
+                if !window.styleMask.contains(.fullScreen) || panel.isVisible {
+                    print("FAIL: native fullscreen left the overlay visible")
+                    failures += 1
+                }
+                window.toggleFullScreen(nil)
+                let exitDeadline = ContinuousClock.now + .seconds(5)
+                while (window.styleMask.contains(.fullScreen) || !panel.isVisible)
+                    && ContinuousClock.now < exitDeadline {
+                    try await Task.sleep(for: .milliseconds(50))
+                }
+                if window.styleMask.contains(.fullScreen) || !panel.isVisible {
+                    print("FAIL: leaving fullscreen did not restore the overlay")
+                    failures += 1
+                }
+                print("Fullscreen entry/exit checked")
+            }
             if CommandLine.arguments.contains("--hold") {
                 print("Holding for Space transition inspection")
                 fflush(nil)
