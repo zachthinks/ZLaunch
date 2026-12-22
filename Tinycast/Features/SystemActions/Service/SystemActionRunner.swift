@@ -130,7 +130,7 @@ enum SystemActionRunner {
             try await runAppleScript("tell application \"Finder\" to empty trash")
             return SystemActionFeedback(String(localized: "Trash Emptied"))
         case .ejectAllDisks:
-            let ejected = try ejectAllDisks()
+            let ejected = try await ejectAllDisks()
             guard ejected > 0 else {
                 return SystemActionFeedback(String(localized: "No Disks to Eject"), isNoOp: true)
             }
@@ -386,8 +386,7 @@ enum SystemActionRunner {
         previousApp?.activate()
     }
 
-    @discardableResult
-    private static func ejectAllDisks() throws -> Int {
+    private static func ejectAllDisks() async throws -> Int {
         let keys: Set<URLResourceKey> = [
             .volumeIsEjectableKey, .volumeIsInternalKey, .volumeIsLocalKey,
             .volumeIsRootFileSystemKey
@@ -404,28 +403,61 @@ enum SystemActionRunner {
             // A dock's fixed-media HDD is external but not ejectable, so external alone qualifies.
             return values.volumeIsEjectable == true || values.volumeIsInternal == false
         }
-        var failures: [String] = []
-        var ejected = 0
-        for url in ejectable {
-            // Ejecting one volume takes the device, so a vanished sibling is done.
-            guard mountedVolumeExists(url) else { continue }
-            do {
-                try NSWorkspace.shared.unmountAndEjectDevice(at: url)
-                ejected += 1
-            } catch {
-                // An eject that errors yet leaves no mount behind still took the volume offline.
-                guard mountedVolumeExists(url) else {
-                    ejected += 1
-                    continue
-                }
-                failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
-            }
-        }
-        guard failures.isEmpty else {
-            let list = failures.joined(separator: "\n")
+        // `diskutil` ejects the whole device, including Time Machine's hidden snapshot mounts,
+        // and runs off the main actor while a sleeping disk spins up.
+        let outcome = await ejectVolumes(
+            ejectable,
+            eject: { url in
+                let output = try await process("/usr/sbin/diskutil", arguments: ["eject", url.path])
+                guard output.status == 0 else { throw processFailure(output, executable: "diskutil") }
+            },
+            isMounted: mountedVolumeExists,
+            pause: { try? await Task.sleep(for: .seconds(2)) })
+        guard outcome.failures.isEmpty else {
+            let list = outcome.failures.joined(separator: "\n")
             throw SystemActionFailure(String(localized: "Some disks could not be ejected:\n\n\(list)"))
         }
-        return ejected
+        return outcome.ejected
+    }
+
+    /// A spinning backup disk is often still busy on the first try (spin-up, `backupd`,
+    /// Spotlight), so a refused volume is retried after a pause, as a second press would.
+    static func ejectVolumes(
+        _ volumes: [URL], attempts: Int = 4,
+        eject: (URL) async throws -> Void,
+        isMounted: (URL) -> Bool,
+        pause: () async -> Void
+    ) async -> (ejected: Int, failures: [String]) {
+        var pending = volumes
+        var lastErrors: [URL: String] = [:]
+        var ejected = 0
+        for attempt in 1...attempts {
+            if attempt > 1 { await pause() }
+            var refused: [URL] = []
+            for url in pending {
+                // Ejecting one volume takes the device, so a vanished sibling is done. One that
+                // was refused and has since gone, ejected late or with a sibling, counts.
+                guard isMounted(url) else {
+                    if lastErrors[url] != nil { ejected += 1 }
+                    continue
+                }
+                do {
+                    try await eject(url)
+                    ejected += 1
+                } catch {
+                    // An eject that errors yet leaves no mount behind still took the volume offline.
+                    guard isMounted(url) else {
+                        ejected += 1
+                        continue
+                    }
+                    lastErrors[url] = error.localizedDescription
+                    refused.append(url)
+                }
+            }
+            pending = refused
+            if pending.isEmpty { break }
+        }
+        return (ejected, pending.map { "\($0.lastPathComponent): \(lastErrors[$0] ?? "")" })
     }
 
     private static func mountedVolumeExists(_ url: URL) -> Bool {
