@@ -193,7 +193,8 @@ extension WidgetCoordinator {
         var items: [PopoverMenuItem] = []
         func add(
             _ title: String, _ symbol: String, section: Bool = false, shortcut: String? = nil,
-            action: @escaping () -> Void
+            // ZLaunch: Xcode 26's Release build rejects the unannotated closure as a data race.
+            action: @escaping @MainActor () -> Void
         ) {
             items.append(
                 PopoverMenuItem(title: title, systemImage: symbol, startsSection: section, shortcut: shortcut)
