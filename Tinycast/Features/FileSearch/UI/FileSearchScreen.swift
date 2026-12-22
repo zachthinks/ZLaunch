@@ -99,8 +99,7 @@ struct FileSearchScreen: PaletteScreen {
                 text: String(localized: "Full Disk Access required"),
                 detail: String(
                     localized: """
-                        File Search indexes your configured folders. Press ↵ to open Privacy & Security, \
-                        then turn on ZLaunch under Full Disk Access.
+                        Press ↵ to open Privacy & Security, then select ZLaunch under Full Disk Access.
                         """),
                 systemImage: "lock.shield")
         } else if !indexer.hasIndex, case .building(let items) = indexer.status {

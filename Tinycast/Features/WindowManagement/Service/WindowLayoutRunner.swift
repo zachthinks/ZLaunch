@@ -36,8 +36,10 @@ enum WindowLayoutRunner {
         var layout = layout
         var failures: [String] = []
         var snapshot = WindowInventory.snapshot()
-        let initial = WindowLayoutPlan.make(layout: layout, screens: snapshot.screens,
-                                            windows: snapshot.windows, preferredGap: gap)
+        let denied = Set(layout.entries.map(\.bundleID)).filter { !Permissions.canControl(bundleID: $0) }
+        let initial = WindowLayoutPlan.make(
+            layout: layout, screens: snapshot.screens, windows: snapshot.windows,
+            preferredGap: gap, unavailableApps: snapshot.unavailableApps.union(denied))
         if initial.placements.contains(where: { $0.spaceID != nil }), !WindowSpaceAccess.isAvailable {
             return Outcome(spaceFailures: ["Moving windows between Spaces is unavailable on this macOS build."])
         }
@@ -68,8 +70,10 @@ enum WindowLayoutRunner {
         } while true
         let plan = WindowLayoutPlan.make(
             layout: layout, screens: snapshot.screens, windows: snapshot.windows,
-            preferredGap: gap)
-        var outcome = Outcome(restoredLayout: layout, skipped: plan.skipped, openFailures: failures)
+            preferredGap: gap, unavailableApps: snapshot.unavailableApps.union(denied))
+        var outcome = Outcome(
+            restoredLayout: layout, skipped: plan.skipped, openFailures: failures,
+            isBlockedOnPermission: plan.placements.isEmpty && !denied.isEmpty)
         outcome.fallbackCount = plan.placements.filter(\.usedFallback).count
         outcome.neverAppeared = plan.opens.filter { $0.bundleID == "com.apple.Terminal" }.map(\.bundleID)
         guard !plan.placements.isEmpty else { return outcome }
@@ -78,9 +82,8 @@ enum WindowLayoutRunner {
         var bound: [UUID: WindowInventory.Element] = [:]
         placeExisting(plan, snapshot: snapshot, bound: &bound, outcome: &outcome)
 
-        let pending = plan.opens.filter { $0.bundleID != "com.apple.Terminal" }
+        let pending = await open(plan.opens.filter { $0.bundleID != "com.apple.Terminal" }, outcome: &outcome)
         if !pending.isEmpty {
-            await open(pending, outcome: &outcome)
             await placeOpened(pending, bound: &bound, outcome: &outcome)
         }
         for placement in plan.placements {
@@ -162,6 +165,7 @@ enum WindowLayoutRunner {
     /// Nil when Tinycast itself is frontmost, as it is when capturing from Settings.
     private static func focusedWindowHandle(in snapshot: WindowInventory.Snapshot) -> Int? {
         guard let app = NSWorkspace.shared.frontmostApplication,
+            snapshot.elements.values.contains(where: { $0.app == app }), Permissions.canControl(app),
             let focused = AXWindowAccess.element(
                 AXWindowAccess.application(for: app.processIdentifier),
                 kAXFocusedWindowAttribute)
@@ -182,13 +186,13 @@ enum WindowLayoutRunner {
         let existing = plan.placements.filter { $0.source != .launch }
         for (_, group) in Dictionary(grouping: existing, by: \.bundleID) {
             guard case .existing(let first) = group[0].source,
-                let application = snapshot.elements[first]?.application
+                let firstElement = snapshot.elements[first], Permissions.canControl(firstElement.app)
             else { continue }
-            let restore = AXWindowAccess.suppressEnhancedUserInterface(on: application)
+            let restore = AXWindowAccess.suppressEnhancedUserInterface(on: firstElement.application)
             defer { restore() }
             for placement in group {
                 guard case .existing(let handle) = placement.source,
-                    let element = snapshot.elements[handle]
+                    let element = snapshot.elements[handle], Permissions.canControl(element.app)
                 else { continue }
                 if place(placement, on: element.window) { outcome.placed += 1 }
                 bound[placement.entryID] = element
@@ -218,8 +222,14 @@ enum WindowLayoutRunner {
 
     private static func open(
         _ placements: [WindowLayoutPlan.Placement], outcome: inout Outcome
-    ) async {
+    ) async -> [WindowLayoutPlan.Placement] {
+        var opened: [WindowLayoutPlan.Placement] = []
         for placement in placements {
+            guard !Task.isCancelled else { break }
+            guard Permissions.canControl(bundleID: placement.bundleID) else {
+                outcome.skipped.append(.init(entryID: placement.entryID, reason: .unavailableApplication))
+                continue
+            }
             guard
                 let url = NSWorkspace.shared.urlForApplication(
                     withBundleIdentifier: placement.bundleID)
@@ -229,18 +239,20 @@ enum WindowLayoutRunner {
             }
             guard let argument = placement.argument else {
                 AppLauncher.launch(url)
-                outcome.opened += 1
+                opened.append(placement)
                 continue
             }
             do {
                 // The same open a quicklink makes, so a path, a host and a deeplink all behave.
                 try await QuicklinkLauncher.open(
                     argument, openWithBundleID: placement.bundleID, inNewWindow: false)
-                outcome.opened += 1
+                opened.append(placement)
             } catch {
                 outcome.openFailures.append(error.localizedDescription)
             }
         }
+        outcome.opened = opened.count
+        return opened
     }
 
     /// A bounded wait inside this gesture's own task: no timer, no observer, nothing left behind.
@@ -255,6 +267,10 @@ enum WindowLayoutRunner {
             try? await Task.sleep(for: pollInterval, tolerance: pollInterval)
             guard !Task.isCancelled else { break }
             pending = pending.filter { placement in
+                guard Permissions.canControl(bundleID: placement.bundleID) else {
+                    outcome.skipped.append(.init(entryID: placement.entryID, reason: .unavailableApplication))
+                    return false
+                }
                 guard let (application, app) = WindowInventory.application(for: placement.bundleID),
                     let window = WindowInventory.unclaimedWindows(
                         of: application, excluding: bound.values.lazy.map(\.window)

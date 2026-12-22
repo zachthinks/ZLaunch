@@ -33,6 +33,10 @@ struct ExtensionsSettingsView: View {
                 showsInLauncher: $settings.extensionsShowInLauncher,
                 showsIcon: true)
 
+            if RaycastBackupNotice.isShown, settings.extensionsEnabled {
+                RaycastBackupNotice.Guide(readNotice: core.showRaycastBackupNotice)
+            }
+
             Group {
                 install
                 installedSection
@@ -591,13 +595,7 @@ private struct CommandRows: View {
                     .settingsEnabled(settings.extensionsShowInLauncher && isVisible)
                 // Per command, not per extension: a shortcut has to land on one thing to run.
                 ShortcutRecorder(action: .extensionCommand(entryID: entry.id))
-                Toggle(
-                    "", isOn: Binding(get: { isVisible }, set: { visibility.setItemVisible($0, for: entry) })
-                )
-                .labelsHidden()
-                .toggleStyle(.checkbox)
-                .help("Show in launcher")
-                .accessibilityLabel("Show \(command.title) in launcher")
+                LauncherVisibilityToggle(entry: entry)
             }
         }
         if command.mode == .menuBar {

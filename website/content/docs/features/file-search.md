@@ -14,10 +14,30 @@ typed.
 
 ## Full Disk Access
 
-File Search requires **Full Disk Access** before it indexes your configured folders.
-The settings pane links to Privacy & Security and shows whether access is available.
+**File Search needs Full Disk Access, and indexes nothing without it.** ZLaunch reads your folders
+directly to build the index, and macOS protects many of them, so it needs this access to list them.
+
+ZLaunch **checks** for access but **never asks** for it. **Settings → File Search** shows
+**Granted** or **Required**. Click the button to open **Privacy & Security** in System Settings.
+On macOS 27.3 and later, select **Full Disk Access**. Earlier versions open it directly.
+If ZLaunch isn't listed, click **+** and choose ZLaunch from **Applications**.
+
+Allow ZLaunch to access the disk. Indexing starts automatically once ZLaunch detects access.
+If File Search still shows **Required**, quit and reopen ZLaunch.
+
 Hidden files and bundle contents can be indexed; editable ignore patterns determine
-what is excluded. No file contents are uploaded.
+what is excluded.
+
+What the index holds, and where it goes:
+
+- **Names, folders and dates only.** It stores each file's name, where it is and when it last
+  changed. It never stores what's inside a file.
+- **It stays on your Mac.** File Search makes no network requests.
+- **Off means gone.** Turning File Search off deletes the index.
+- **It never downloads.** iCloud Drive and other cloud files that aren't on your Mac are listed as
+  they are, without downloading them.
+
+See [Permissions](/docs/permissions#full-disk-access) for what else Full Disk Access is used for.
 
 ## The screen
 

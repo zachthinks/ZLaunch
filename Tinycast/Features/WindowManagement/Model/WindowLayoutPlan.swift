@@ -42,6 +42,7 @@ struct WindowLayoutPlan: Equatable, Sendable {
         case spaceUnavailable(display: String, number: Int)
         /// An earlier entry already claims this app and argument; there is no window left to give.
         case duplicateTarget
+        case unavailableApplication
     }
 
     enum Source: Equatable, Sendable {
@@ -100,7 +101,7 @@ struct WindowLayoutPlan: Equatable, Sendable {
     /// Deliberately blind to `isEnabled`: that guard lives in the coordinator, and only there.
     static func make(
         layout: WindowLayout, screens: [WindowLayoutScreen], windows: [WindowLayoutWindow],
-        preferredGap: CGFloat
+        preferredGap: CGFloat, unavailableApps: Set<String> = []
     ) -> WindowLayoutPlan {
         let gap = layout.usesPreferredGap ? preferredGap : 0
         var screensByUUID: [String: WindowLayoutScreen] = [:]
@@ -113,6 +114,10 @@ struct WindowLayoutPlan: Equatable, Sendable {
         var skipped: [Skipped] = []
 
         for entry in layout.entries {
+            guard !unavailableApps.contains(entry.bundleID) else {
+                skipped.append(Skipped(entryID: entry.id, reason: .unavailableApplication))
+                continue
+            }
             let preferred = screensByUUID[entry.display.uuid.lowercased()]
             let fallback = entry.fallbackSpace.flatMap { _ in
                 entry.fallbackDisplay.flatMap { screensByUUID[$0.uuid.lowercased()] }

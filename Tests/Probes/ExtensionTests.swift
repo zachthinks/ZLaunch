@@ -2438,3 +2438,25 @@ private func ExtensionAccessoriesView_labelForTest(_ value: RenderValue?) -> Str
     if let text = value.stringValue { return text }
     return value.objectValue?["text"]?.stringValue
 }
+
+// ZLaunch probes: upstream removed this unused app helper; the probes still search trees with it.
+extension RenderNode {
+    func firstDescendant(ofType type: String) -> RenderNode? {
+        if self.type == type { return self }
+        for child in children {
+            if let hit = child.firstDescendant(ofType: type) { return hit }
+        }
+        for value in props.values {
+            let nodes: [RenderNode] =
+                switch value {
+                case .node(let node): [node]
+                case .array(let values): values.compactMap { if case .node(let n) = $0 { n } else { nil } }
+                default: []
+                }
+            for node in nodes {
+                if let hit = node.firstDescendant(ofType: type) { return hit }
+            }
+        }
+        return nil
+    }
+}

@@ -106,4 +106,5 @@ run installed-ai-test Tinycast/Features/AI/Model/*.swift \
     Tinycast/Features/AI/Service/OpenCodeServer.swift \
     Tinycast/Features/AI/Service/OpenCodeCatalogService.swift \
     Tinycast/Platform/ExecutableLocator.swift Tinycast/Platform/ProcessExit.swift \
+    Tinycast/Platform/CommandProbe.swift \
     Tinycast/Platform/AppPaths.swift

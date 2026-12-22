@@ -14,6 +14,8 @@ final class ExtensionMenuBarManager: ExtensionRuntimeDelegate {
     private var controllers: [String: ExtensionMenuBarController] = [:]
     private var requests: [Request] = []
     private var active: Session?
+    /// ZLaunch: the extension-runtime probes read this; upstream removed it as unused.
+    var isRunning: Bool { active != nil }
     private var launchTask: Task<Void, Never>?
     private var deadlineTask: Task<Void, Never>?
     private var idleTask: Task<Void, Never>?
@@ -24,8 +26,6 @@ final class ExtensionMenuBarManager: ExtensionRuntimeDelegate {
         var stop: () -> Void
         var enableInteraction: () -> Void = {}
     }
-
-    var isRunning: Bool { active != nil }
 
     private struct Request {
         let reference: ExtensionCommandRef

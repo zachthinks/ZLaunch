@@ -19,11 +19,11 @@ struct InstalledAITests {
     static func aChildThatNeverReadsCannotKillTheApp() async {
         let input = Data(repeating: 0x61, count: 1_048_576)
         let workspace = URL(fileURLWithPath: NSTemporaryDirectory()).appending(path: "sigpipe-probe")
-        let probe = await InstalledAIProbe.run(
+        let probe = await CommandProbe.run(
             executable: URL(fileURLWithPath: "/usr/bin/true"), arguments: [], workspace: workspace,
             input: input)
         expect(probe.status == 0, "a probe whose child ignores stdin still returns")
-        let answer = await InstalledAIProbe.request(
+        let answer = await CommandProbe.request(
             executable: URL(fileURLWithPath: "/usr/bin/true"), arguments: [], workspace: workspace,
             input: input, until: { _ in true })
         expect(answer.isEmpty, "a request whose child ignores stdin still returns")

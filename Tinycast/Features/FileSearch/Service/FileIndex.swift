@@ -623,6 +623,13 @@ private final class Gathered: Sendable {
     var hits: [TopHits.Hit] { storage.withLock { $0 } }
 }
 
+// ZLaunch: the useful-files filter and its tests match decoded `String` names; upstream dropped this.
+extension FileSearchIgnoreList {
+    func excludes(name: String, path: String) -> Bool {
+        name.withCString { excludes(name: $0, length: name.utf8.count, path: { path }) }
+    }
+}
+
 private struct TypeFilter {
     let filter: FileSearchFilter
     private var cache: [String: Bool] = [:]
