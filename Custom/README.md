@@ -300,7 +300,9 @@ The prior signed build 20 and verification receipt remain at
 ## Production updates and rollback (October 13, 2026)
 
 Zach authorizes future ZLaunch updates directly in production after the relevant
-checks pass. A separate installed Dev app is not required. Before replacing the
+checks pass. A separate installed Dev app is not required. Use the in-app updater
+first; install manually only if the updater fails. A hosted build-runner failure
+does not qualify as an updater failure. Always keep a rollback backup. Before replacing the
 app, preserve the current signed app and a consistent backup of affected settings
 and data, with a recorded recovery path. Verify the replacement signature and
 installed version. Preserve user customizations, shortcuts and LaunchDeck data.

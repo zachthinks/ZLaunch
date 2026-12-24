@@ -167,6 +167,11 @@ Follow the [definition of done](docs/testing.md#definition-of-done) for the file
 
 ## ZLaunch fork
 
+Use ZLaunch's in-app updater first for every update. Install manually only after
+the in-app updater fails; a hosted build-runner failure is not an updater failure.
+Always keep a rollback backup before updating: preserve the previous signed app
+and a consistent backup of affected settings and data, with a recorded recovery path.
+
 All ZLaunch themes must expose the same launcher features and behavior. Themes
 change presentation only: compact shortcuts, commands, keyboard navigation and
 future upstream launcher features must work in every theme. Keep behavior shared
