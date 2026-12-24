@@ -9,6 +9,8 @@ const meta = JSON.parse(readFileSync("Custom/release.json", "utf8"));
 if (git("status", "--porcelain")) throw new Error("Commit or stash changes first; sync never overwrites local work.");
 const latest = JSON.parse(gh("api", "repos/abue-ammar/tinycast/releases/latest"));
 if (!/^v\d+\.\d+\.\d+$/.test(latest.tag_name) || latest.draft || latest.prerelease) throw new Error("Not a stable upstream release.");
+// ponytail: exact-tag hold; a newer upstream release fails again on purpose so it gets re-reviewed.
+if ((meta.upstream_hold ?? []).includes(latest.tag_name)) { console.log(`Upstream ${latest.tag_name} is on hold in Custom/release.json; staying on ${meta.upstream_tag}.`); process.exit(0); }
 if (meta.upstream_tag === latest.tag_name) { console.log("Already current."); process.exit(0); }
 const tag = latest.tag_name;
 git("fetch", "upstream", `refs/tags/${tag}:refs/remotes/upstream/releases/${tag}`);

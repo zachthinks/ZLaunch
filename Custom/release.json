@@ -4,5 +4,8 @@
   "upstream_commit": "9b36e135d26c1a3c446012e0ca9d372408fa0c94",
   "repository": "zachthinks/ZLaunch",
   "team": "FVY9AS28CU",
-  "upstream_prerelease": false
+  "upstream_prerelease": false,
+  "upstream_hold": [
+    "v0.23.0"
+  ]
 }
